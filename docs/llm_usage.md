@@ -366,3 +366,18 @@ All numbers reported in the project come from running the code in this repositor
   - λ = 0 reproduces all four base runs exactly, and the best configs reproduce 0.9169 / 0.7283. `scripts/score_official.py` agrees.
 
   It flagged three non-blocking issues: the metadata justification does not cite the official task rules; the "fact-check after post" dataset property limits the signal to a retrospective-matching scenario; and the runner had no unit test for refusing the test split. The main session (Opus 5.5) then added a test for refusing the test split, a prominent caveats section in `results/temporal/temporal_analysis.md`, and the exact missing-timestamp figures. The task-rule check remains open for the team.
+
+### 31. Draft and create the remaining stage-2 GitHub issues
+- **Date / human:** 2026-11-29, Roman Šafranko (`Mekr0t`). **Tool / model:** Claude Code, main session Claude Opus 5.5 (`claude-opus-5-5`); no subagent.
+- **Prompt (translated from Slovak):** "okay, can you create GitHub issues for what still needs to be done and for the bonuses".
+- **Output used:** nine issues in milestone "Stage 2", issue texts written by the model in English:
+  - #26 S2-11, combine improvements and freeze the final configuration;
+  - #27 S2-12, temporal signal task-rule check and deployment-style evaluation;
+  - #28 S2-13, report figures;
+  - #29 S2-14, English stage-2 AI appendix;
+  - #30 S2-15, review/merge order for #22–#25;
+  - #31–#33 S2-6a/b/c, error-analysis bonus split into sampling, independent annotation with κ, and a held-out fix;
+  - #34 S2-7b, local non-public demo for the presentation, explicitly not counted for the deployment bonus.
+  
+  Existing issues were not edited or closed.
+- **Verification:** the content was derived from the open issues #8–#16, the judge findings on #25, `CONTRIBUTING.md` and the assignment's bonus criteria. The human reviews the issues on GitHub; no code or results were changed.
