@@ -157,3 +157,14 @@ def test_rescore_rejects_negative_lambda():
     preds, pt, ft = _setup()
     with pytest.raises(ValueError):
         rescore(preds, pt, ft, Decay(30), -0.1)
+
+
+def test_temporal_runner_refuses_test_split():
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import run_temporal
+
+    with pytest.raises(SystemExit):
+        run_temporal.run_one({"eval_split": "test"})
