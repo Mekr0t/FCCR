@@ -20,6 +20,8 @@ import math
 
 import numpy as np
 
+from src.retrieval.fusion import rrf_fuse
+
 DAY = 86400.0
 # Timestamps outside this window are treated as unparseable (the data has fact-checks "from" 2108).
 TS_MIN = 631152000.0  # 1990-01-01
@@ -202,7 +204,8 @@ def check_baseline_consistency(preds, scores, name="base run"):
     """Raise ValueError unless `scores` (RRF recomputed from the current inputs) reproduce the saved ranking `preds`.
 
     For every post the saved list must be non-increasing in the recomputed score (ties are
-    resolved by fusion's own best-rank / id rule, which is not recomputed here), contain only
+    resolved by fusion's own best-rank / id rule, which this score-only check does not recompute;
+    `check_baseline_exact` closes that gap), contain only
     scored candidates, and be a top-prefix: no unlisted candidate may score above the last saved
     one. A changed input artifact breaks at least one of these, so a metric change cannot be
     misattributed to the temporal feature.
@@ -224,6 +227,24 @@ def check_baseline_consistency(preds, scores, name="base run"):
         if fcs and rest and max(sc[f] for f in rest) > vals[-1]:
             raise ValueError(f"{name}: post {p} has a higher-scoring candidate outside the saved list; "
                              "the fusion inputs changed since the run was saved")
+
+
+def check_baseline_exact(preds, runs, weights, k, name="base run"):
+    """Raise ValueError unless re-running `rrf_fuse` on the current input runs gives exactly the saved ranking.
+
+    Compares, for every post, the saved list with the fused list over the saved depth (exact list
+    equality, so ties and the cut-off are covered too). The error names `name` and the first
+    mismatching post id (posts in numeric order).
+    """
+    saved = {str(p): [int(f) for f in fcs] for p, fcs in preds.items()}
+    depth = max((len(v) for v in saved.values()), default=0)
+    fused = rrf_fuse(runs, weights, k=k, top_n=depth)
+    if set(fused) != set(saved):
+        raise ValueError(f"{name}: saved ranking and recomputed fusion cover different posts")
+    for p in sorted(saved, key=int):
+        if fused[p][:len(saved[p])] != saved[p]:
+            raise ValueError(f"{name}: first mismatch at post {p}: the saved fused ranking is not reproduced by the "
+                             "current fusion inputs (inputs changed since the run was saved)")
 
 
 def rescore(preds, post_time, fc_time, feature, lam, base_scores=None, top_n=100):

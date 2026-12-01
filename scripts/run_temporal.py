@@ -7,7 +7,7 @@ Usage:
 Config keys: run_name, data_dir, track, eval_split, k (10), top_n (100), text_variant and
 model_label (results.md columns only); `base_run` (results/<base_run>/predictions.json is the
 candidate list; if the base run's metrics.json is a fusion run its RRF scores are recomputed from
-its inputs and checked against the saved ranking, otherwise 1/(60+rank) is used); `feature` (llr | decay); `lam` (>= 0; 0 reproduces
+its inputs and checked exactly (rrf_fuse) against the saved ranking, otherwise 1/(60+rank) is used); `feature` (llr | decay); `lam` (>= 0; 0 reproduces
 the base run); `tau` (days, decay only); `prior` (path of the fitted LLR prior json, default
 results/temporal/llr_prior.json; llr only).
 
@@ -40,7 +40,7 @@ from run_fusion import RECALL_KS, _scores  # noqa: E402
 from src.checks import assert_predictions_in_pool  # noqa: E402
 from src.data import eval_units, load_reference, load_split  # noqa: E402
 from src.evaluate import save_predictions  # noqa: E402
-from src.temporal import Decay, LLRPrior, check_baseline_consistency, rank_scores, rescore, rrf_scores, times_from_frame  # noqa: E402
+from src.temporal import Decay, LLRPrior, check_baseline_consistency, check_baseline_exact, rank_scores, rescore, rrf_scores, times_from_frame  # noqa: E402
 
 DEFAULT_PRIOR = "results/temporal/llr_prior.json"
 _CACHE = {}
@@ -68,8 +68,10 @@ def load_base(base_run):
         cfg = rec["config"]
         if "inputs" in cfg:  # fusion run: recompute the fused scores from its inputs
             runs = [_read_json(os.path.join("results", i["run"], "predictions.json")) for i in cfg["inputs"]]
-            scores = rrf_scores(runs, [float(i["weight"]) for i in cfg["inputs"]], cfg["rrf_k"])
+            weights = [float(i["weight"]) for i in cfg["inputs"]]
+            scores = rrf_scores(runs, weights, cfg["rrf_k"])
             check_baseline_consistency(preds, scores, name=f"base run {base_run!r}")
+            check_baseline_exact(preds, runs, weights, cfg["rrf_k"], name=f"base run {base_run!r}")
         else:
             scores = rank_scores(preds)
         _CACHE[key] = (preds, scores, rec)

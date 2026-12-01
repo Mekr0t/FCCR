@@ -8,7 +8,7 @@ import pytest
 from src.retrieval.fusion import rrf_fuse
 from src.temporal import (
     DAY, TS_MAX, TS_MIN, Decay, LLRPrior, delta_days, dt_array, earliest_timestamp, histogram,
-    check_baseline_consistency, instance_timestamps, rank_scores, rescore, rrf_scores, signed_log,
+    check_baseline_consistency, check_baseline_exact, instance_timestamps, rank_scores, rescore, rrf_scores, signed_log,
 )
 
 T0 = 1_600_000_000.0
@@ -201,6 +201,53 @@ def test_baseline_consistency_rejects_changed_inputs():
     # different post set
     with pytest.raises(ValueError, match="fx"):
         check_baseline_consistency(saved, rrf_scores([{"1": r1["1"]}], [1.0], 60), name="fx")
+
+
+def test_baseline_exact_accepts_and_rejects_tie_order_change():
+    # 10 and 11 tie exactly (rank 1 vs rank 2 in two equally weighted runs); fusion breaks the tie by fc_id
+    r1 = {"1": [10, 11, 12], "2": [20, 21, 22]}
+    r2 = {"1": [11, 10, 12], "2": [21, 20, 22]}
+    saved = rrf_fuse([r1, r2], [1.0, 1.0], k=60, top_n=3)
+    assert saved["1"][:2] == [10, 11]
+    check_baseline_exact(saved, [r1, r2], [1.0, 1.0], 60, name="fx")
+    # swapping the two runs' roles keeps every score identical, so the score-only check cannot see
+    # a tie-order change; fabricate one by saving the tie in the other order
+    swapped = {"1": [11, 10, 12], "2": saved["2"]}
+    check_baseline_consistency(swapped, rrf_scores([r1, r2], [1.0, 1.0], 60), name="fx")  # passes: scores tie
+    with pytest.raises(ValueError, match=r"fx.*post 1"):
+        check_baseline_exact(swapped, [r1, r2], [1.0, 1.0], 60, name="fx")
+
+
+def test_load_base_rejects_changed_inputs(tmp_path, monkeypatch):
+    import json
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import run_temporal
+
+    r1 = {"1": [10, 11, 12], "2": [20, 21, 22]}
+    r2 = {"1": [12, 11, 10], "2": [22, 21, 20]}
+    saved = rrf_fuse([r1, r2], [1.0, 0.5], k=60, top_n=3)
+
+    def put(name, preds, rec=None):
+        d = tmp_path / "results" / name
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "predictions.json").write_text(json.dumps(preds))
+        (d / "metrics.json").write_text(json.dumps(rec or {"config": {}}))
+
+    put("in1", r1)
+    put("in2", r2)
+    cfg = {"inputs": [{"run": "in1", "weight": 1.0}, {"run": "in2", "weight": 0.5}], "rrf_k": 60}
+    put("fx_base", saved, {"config": cfg})
+    monkeypatch.setattr(run_temporal, "resolve", lambda rel: str(tmp_path / rel))
+    run_temporal._CACHE.clear()
+    run_temporal.load_base("fx_base")  # consistent: loads
+    run_temporal._CACHE.clear()
+    put("in2", {"1": [12, 13, 14], "2": r2["2"]})  # regenerated input, saved ranking untouched
+    with pytest.raises(ValueError, match="fx_base"):
+        run_temporal.load_base("fx_base")
+    run_temporal._CACHE.clear()
 
 
 def test_temporal_runner_refuses_test_split():
