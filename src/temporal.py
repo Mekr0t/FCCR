@@ -198,6 +198,34 @@ def rank_scores(run, k=SCORE_K):
     return {str(p): {int(fc): 1.0 / (k + r) for r, fc in enumerate(fcs, start=1)} for p, fcs in run.items()}
 
 
+def check_baseline_consistency(preds, scores, name="base run"):
+    """Raise ValueError unless `scores` (RRF recomputed from the current inputs) reproduce the saved ranking `preds`.
+
+    For every post the saved list must be non-increasing in the recomputed score (ties are
+    resolved by fusion's own best-rank / id rule, which is not recomputed here), contain only
+    scored candidates, and be a top-prefix: no unlisted candidate may score above the last saved
+    one. A changed input artifact breaks at least one of these, so a metric change cannot be
+    misattributed to the temporal feature.
+    """
+    if {str(p) for p in preds} != set(scores):
+        raise ValueError(f"{name}: saved ranking and recomputed scores cover different posts")
+    for p, fcs in preds.items():
+        sc = scores[str(p)]
+        fcs = [int(f) for f in fcs]
+        missing = [f for f in fcs if f not in sc]
+        if missing:
+            raise ValueError(f"{name}: post {p} has saved candidates absent from the recomputed inputs; "
+                             "the fusion inputs changed since the run was saved")
+        vals = [sc[f] for f in fcs]
+        if any(a < b for a, b in zip(vals, vals[1:])):
+            raise ValueError(f"{name}: post {p} saved order is not the recomputed RRF order; "
+                             "the fusion inputs changed since the run was saved")
+        rest = set(sc) - set(fcs)
+        if fcs and rest and max(sc[f] for f in rest) > vals[-1]:
+            raise ValueError(f"{name}: post {p} has a higher-scoring candidate outside the saved list; "
+                             "the fusion inputs changed since the run was saved")
+
+
 def rescore(preds, post_time, fc_time, feature, lam, base_scores=None, top_n=100):
     """Re-rank every post's candidate list: s(d) = base(d)/base(top1) + lam * feature(dt).
 
@@ -210,7 +238,7 @@ def rescore(preds, post_time, fc_time, feature, lam, base_scores=None, top_n=100
         raise ValueError("lam must be >= 0")
     out = {}
     for p, fcs in preds.items():
-        fcs = [int(f) for f in fcs]
+        fcs = [int(f) for f in fcs][:top_n]  # candidate depth is fixed before any temporal score is applied
         if not fcs:
             out[str(p)] = []
             continue

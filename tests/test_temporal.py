@@ -8,7 +8,7 @@ import pytest
 from src.retrieval.fusion import rrf_fuse
 from src.temporal import (
     DAY, TS_MAX, TS_MIN, Decay, LLRPrior, delta_days, dt_array, earliest_timestamp, histogram,
-    instance_timestamps, rank_scores, rescore, rrf_scores, signed_log,
+    check_baseline_consistency, instance_timestamps, rank_scores, rescore, rrf_scores, signed_log,
 )
 
 T0 = 1_600_000_000.0
@@ -157,6 +157,50 @@ def test_rescore_rejects_negative_lambda():
     preds, pt, ft = _setup()
     with pytest.raises(ValueError):
         rescore(preds, pt, ft, Decay(30), -0.1)
+
+
+def test_rescore_cuts_to_top_n_before_applying_temporal_score():
+    # 101-entry baseline: rank 101 has by far the best temporal value but must never enter the top 100
+    fcs = list(range(1, 102))
+    preds = {"1": fcs}
+    post_time = {1: T0}
+    fc_time = {f: T0 for f in fcs}
+    fc_time[101] = T0 - 3 * DAY  # fact-check 3 days before the post
+    feat = lambda dt: np.where(np.isfinite(dt), (np.abs(dt) > 1).astype(float) * 10.0, 0.0)
+    for lam in (0.0, 0.5):
+        out = rescore(preds, post_time, fc_time, feat, lam, None, top_n=100)["1"]
+        assert len(out) == 100
+        assert 101 not in out
+    # and the candidate set is exactly the original top 100
+    assert set(out) == set(range(1, 101))
+
+
+def _fusion_fixture():
+    r1 = {"1": [10, 11, 12, 13], "2": [20, 21, 22, 23]}
+    r2 = {"1": [11, 10, 14, 12], "2": [21, 22, 20, 24]}
+    saved = rrf_fuse([r1, r2], [1.0, 0.5], k=60, top_n=3)
+    return r1, r2, saved
+
+
+def test_baseline_consistency_accepts_matching_inputs():
+    r1, r2, saved = _fusion_fixture()
+    check_baseline_consistency(saved, rrf_scores([r1, r2], [1.0, 0.5], 60), name="fx")
+
+
+def test_baseline_consistency_rejects_changed_inputs():
+    r1, r2, saved = _fusion_fixture()
+    # regenerated input: post 1 now ranks 14 first in run 2 -> saved ranking no longer reproduced
+    r2b = {"1": [14, 13, 12, 11], "2": r2["2"]}
+    with pytest.raises(ValueError, match="fx"):
+        check_baseline_consistency(saved, rrf_scores([r1, r2b], [1.0, 0.5], 60), name="fx")
+    # a saved candidate that vanished from the inputs
+    r1c = {"1": [10, 11, 12, 13], "2": [20, 21, 99, 23]}
+    r2c = {"1": r2["1"], "2": [21, 20, 23, 24]}
+    with pytest.raises(ValueError, match="fx"):
+        check_baseline_consistency(saved, rrf_scores([r1c, r2c], [1.0, 0.5], 60), name="fx")
+    # different post set
+    with pytest.raises(ValueError, match="fx"):
+        check_baseline_consistency(saved, rrf_scores([{"1": r1["1"]}], [1.0], 60), name="fx")
 
 
 def test_temporal_runner_refuses_test_split():
