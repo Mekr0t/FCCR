@@ -78,3 +78,33 @@ def test_chunk_posts_long_prefix_stays_within_limit(monkeypatch):
     assert info["max_chunk_tokens_with_prefix"] <= 512
     assert max(enc.token_lengths(_Store.seen)) <= 512
     assert out[7].shape[0] == info["n_chunks"] > 2
+
+
+def _fixture(tmp_path, monkeypatch, cache_ids, pred_rows):
+    """Tiny two-post dev fixture wired into truncation_ablation.main (no dataset)."""
+    import json
+
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    np.save(cache / "ids.npy", np.array(cache_ids))
+    np.save(cache / "ntok.npy", np.array([600] * len(cache_ids)))
+    run = tmp_path / "results" / "dense_mono_dev_orig"
+    run.mkdir(parents=True)
+    (run / "predictions.json").write_text(json.dumps({str(p): list(range(10)) for p in pred_rows}))
+    monkeypatch.setattr(ta, "ROOT", str(tmp_path))
+    monkeypatch.setattr(ta, "CACHE", str(cache))
+    monkeypatch.setattr(ta, "OUT", str(tmp_path / "out.md"))
+    monkeypatch.setattr(ta, "eval_units", lambda *a, **k: [{"lang": "eng", "post_ids": [101, 102]}])
+    monkeypatch.setattr(ta, "load_reference", lambda *a, **k: {"101": [1], "102": [2]})
+
+
+def test_main_fails_when_cache_misses_a_post(tmp_path, monkeypatch):
+    _fixture(tmp_path, monkeypatch, cache_ids=[101], pred_rows=[101, 102])
+    with pytest.raises(ValueError, match="token-count cache.*102"):
+        ta.main()
+
+
+def test_main_fails_when_predictions_miss_a_row(tmp_path, monkeypatch):
+    _fixture(tmp_path, monkeypatch, cache_ids=[101, 102], pred_rows=[101])
+    with pytest.raises(ValueError, match="predictions of dense_mono_dev_orig.*102"):
+        ta.main()
