@@ -69,7 +69,7 @@ The examples are invented paraphrases, not taken from the dataset.
 - **Definition:** the post has too little content (very short, only a link, hashtags, or emoji) to identify the claim.
 - **Assign when:** after reading text and OCR, no claim can be inferred, and either there is no evidence of media, or there is evidence of media but the IMG conditions (b) or (c) cannot be confirmed (then list IMG as a SECONDARY label).
 - **Do not assign when:** a claim is identifiable although short; or all three IMG conditions hold (then IMG).
-- **Example:** a post consisting of a hashtag and a shortened link (WEAK only); or a one-word comment with an attached image whose OCR is empty and whose gold FC is not about a visual item (WEAK primary, IMG secondary).
+- **Example:** a post consisting of a hashtag and a shortened link (WEAK only); or a short text "see the photo" (evidence of media) with empty or uninformative OCR, where the gold FC is not evidently about visual content, so media relevance cannot be established (WEAK primary, IMG secondary).
 
 ### OTHER
 - **Definition:** none of the above fits.
@@ -107,7 +107,7 @@ Other applicable categories may be listed as optional SECONDARY labels (multi-va
   - The target is T = 180 cases. If `F <= T`, take all failures. Otherwise allocate quotas `q_s` so that the sum of `q_s` is exactly T:
     1. Minimum: `q_s = min(10, F_s)` for every stratum.
     2. Remainder: `R = T - sum(q_s)` slots are distributed proportionally to `F_s` by the largest-remainder method (ideal share `R * F_s / F`; take the floors; give one extra slot each to the largest fractional remainders, ties broken by ascending stratum name in plain string order). Each stratum's addition is capped by its spare capacity `F_s - q_s`.
-    3. Redistribution: slots lost to the cap are redistributed by repeating step 2 over the strata that still have spare capacity (proportional to their `F_s`, same tie-break) until all T slots are allocated. This terminates because `F > T`.
+    3. Redistribution: repeat step 2 with `R` = only the slots lost to capping, distributed proportionally to `F_s` over the strata that still have spare capacity, by largest remainder with the same tie-break. Repeat until all T slots are allocated or no stratum has spare capacity left.
     - Example: 640 failures in one stratum and 10 in each of the other eight (`F = 720`). Minimums give 90 slots, `R = 90`. The eight small strata have no spare capacity, so all 90 go to the large one: it gets 100, the others 10 each, total 180.
   - Within a stratum, sort the failed post ids and draw the quota with `random.Random("20261127:sample:<stratum>").sample(...)`.
   - The sampled case ids and the run name are written to an ids-only file before any annotator sees the export.
