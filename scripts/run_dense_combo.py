@@ -52,7 +52,7 @@ from src.data import (  # noqa: E402
 )
 from src.evaluate import evaluate, official_score, save_predictions  # noqa: E402
 from src.retrieval.combine import (  # noqa: E402
-    chunk_windows,
+    fit_chunks,
     combine_scores,
     mean_normalise,
     segment_max,
@@ -126,23 +126,38 @@ def chunk_posts(cfg, encoder, split_name, post_ids, both_texts, ntok):
 
     Returns ({post_id: (k x d float16 chunk embeddings)}, info). Windows are cut on the raw
     token ids (no prefix, no special tokens) and decoded back to text, so each chunk with the
-    `query: ` prefix and the two special tokens stays far below max_seq_length.
+    prefix and the special tokens fits max_seq_length (windows are sized and verified by `fit_chunks`).
     """
     model = cfg.get("model", DEFAULT_MODEL)
     max_len = int(cfg.get("max_seq_length", 512))
     qp = cfg.get("query_prefix", QUERY_PREFIX)
     size, overlap = int(cfg.get("chunk_size", 450)), int(cfg.get("chunk_overlap", 50))
     tok = encoder.model.tokenizer
+    # tokens the prefix and the special tokens add around a chunk (cut windows so that fit with room to spare)
+    overhead = int(encoder.token_lengths([qp])[0])
     ids, texts, owner = [], [], []
     for i, (pid, text, n) in enumerate(zip(post_ids, both_texts, ntok)):
         if n <= max_len:
             continue
         raw = tok(text, add_special_tokens=False)["input_ids"]
-        for j, (s, e) in enumerate(chunk_windows(len(raw), size, overlap)):
+        spans = fit_chunks(
+            len(raw),
+            lambda s, e, raw=raw: qp + tok.decode(raw[s:e], skip_special_tokens=True),
+            lambda t: int(encoder.token_lengths([t])[0]),
+            max_len, size, overlap, overhead,
+        )
+        for j, (_, _, t) in enumerate(spans):
             assert j < CHUNK_ID_STRIDE
             ids.append(int(pid) * CHUNK_ID_STRIDE + j)
-            texts.append(qp + tok.decode(raw[s:e], skip_special_tokens=True))
+            texts.append(t)
             owner.append(int(pid))
+    # final guard: the re-tokenized input of every chunk (what the encoder sees) must fit, else fail loudly
+    if texts:
+        final = encoder.token_lengths(texts)
+        if (final > max_len).any():
+            bad = [ids[k] for k in np.flatnonzero(final > max_len)[:5]]
+            raise ValueError(f"{int((final > max_len).sum())} chunks exceed max_seq_length={max_len} "
+                             f"(max {int(final.max())} tokens; first chunk ids {bad}); lower chunk_size or lengthen max_seq_length")
     base = os.path.join(ROOT, "cache", model_slug(model), split_name)
     store = EmbeddingStore(os.path.join(base, "both_chunks_posts"), model, max_len, qp)
     if ids:

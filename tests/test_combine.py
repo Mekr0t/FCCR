@@ -92,3 +92,53 @@ def test_subset_metrics():
     m = subset_metrics(preds, gold, langs, [1, 2], k=1)
     assert m["n_posts"] == 2 and m["s_at_k"] == pytest.approx(0.5)
     assert set(m["per_language"]) == {"a"}
+
+
+# --- fit_chunks: final input (prefix + chunk + special tokens) must fit max_len -------------------
+
+from src.retrieval.combine import fit_chunks  # noqa: E402
+
+
+def _toy(prefix_tokens, special=2, inflate=0):
+    """Toy 'tokenizer': one raw token = one word; the prefix is `prefix_tokens` words.
+
+    `inflate` adds that many extra tokens to every chunk of more than 100 words, mimicking
+    decode/re-encode shifting the count."""
+    def render(s, e):
+        return " ".join(["p"] * prefix_tokens + [f"w{i}" for i in range(s, e)])
+
+    def length(text):
+        n = len(text.split())
+        return n + special + (inflate if n - prefix_tokens > 100 else 0)
+
+    return render, length
+
+
+def test_fit_chunks_equals_chunk_windows_when_nothing_to_shrink():
+    render, length = _toy(prefix_tokens=2)
+    spans = fit_chunks(1200, render, length, 512, 450, 50, overhead=4)
+    assert [(s, e) for s, e, _ in spans] == chunk_windows(1200, 450, 50)
+
+
+def test_fit_chunks_long_prefix_would_overflow_with_fixed_450_windows():
+    render, length = _toy(prefix_tokens=80)  # 80 + 450 + 2 = 532 > 512
+    assert max(length(render(s, e)) for s, e in chunk_windows(1200, 450, 50)) > 512
+    spans = fit_chunks(1200, render, length, 512, 450, 50, overhead=82)
+    assert all(length(t) <= 512 for _, _, t in spans)
+    assert max(e - s for s, e, _ in spans) == 512 - 82  # nominal window shrank to the budget
+    assert spans[0][0] == 0 and spans[-1][1] == 1200
+    assert all(b[0] < a[1] for a, b in zip(spans, spans[1:]))  # contiguous, overlapping
+
+
+def test_fit_chunks_shrinks_window_when_reencoding_inflates_count():
+    render, length = _toy(prefix_tokens=0, inflate=7)
+    spans = fit_chunks(1000, render, length, 512, 500, 50, overhead=2)  # nominal 500 -> 509 measured
+    assert all(length(t) <= 512 for _, _, t in spans)
+    assert spans[-1][1] == 1000 and all(b[0] < a[1] for a, b in zip(spans, spans[1:]))
+
+
+def test_fit_chunks_errors_instead_of_truncating():
+    with pytest.raises(ValueError):
+        fit_chunks(1000, lambda s, e: "x", lambda t: 10_000, 512, 450, 50, 2)  # can never fit
+    with pytest.raises(ValueError):
+        fit_chunks(1000, lambda s, e: "x", lambda t: 1, 512, 450, 50, overhead=500)  # no room

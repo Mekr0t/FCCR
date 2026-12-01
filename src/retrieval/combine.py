@@ -6,6 +6,7 @@ of a unit, not only a shortlist.
 - Variant A (separate orig + eng): `combine_scores` merges per-variant score matrices with
   max, mean or RRF (ranks of the full pool, equal weights).
 - Variant B (chunking): `chunk_windows` splits a long token sequence into overlapping windows;
+  `fit_chunks` does the same but sizes every window so that the re-tokenized final input fits;
   `segment_max` takes the max cosine over a post's chunks; `mean_normalise` averages chunk
   embeddings and re-normalises.
 - `subset_metrics` evaluates predictions on a subset of posts through src/evaluate.evaluate.
@@ -36,6 +37,36 @@ def chunk_windows(n_tokens, size=450, overlap=50):
         if end >= n_tokens:
             return out
         start += stride
+
+
+def fit_chunks(n_tokens, render, length, max_len, size=450, overlap=50, overhead=0):
+    """Overlapping windows over `n_tokens` raw tokens whose FINAL input fits in `max_len`.
+
+    render(s, e) -> the final input text of window [s, e) (decoded chunk with the query prefix);
+    length(text) -> its token count as the encoder sees it (prefix and special tokens included).
+    Returns [(s, e, text)]. Deterministic sizing: the nominal window is
+    min(size, max_len - overhead), `overhead` being the tokens the prefix and special tokens add.
+    Decoding and re-encoding can still shift the count, so every window is measured and, if it is
+    over `max_len`, its end is moved back by the excess (repeat until it fits; never truncated
+    silently). The next window starts `overlap` tokens before the (shrunken) end, so coverage
+    stays contiguous. Without any shrinking this equals `chunk_windows`.
+    """
+    eff = min(int(size), int(max_len) - int(overhead))
+    if eff <= overlap:
+        raise ValueError(f"max_len={max_len} leaves {eff} tokens per chunk, not more than overlap={overlap}")
+    out, start = [], 0
+    while True:
+        end = min(start + eff, n_tokens)
+        text = render(start, end)
+        while (n := length(text)) > max_len:
+            end -= n - max_len
+            if end <= start:
+                raise ValueError(f"cannot fit a chunk starting at token {start} into {max_len} tokens")
+            text = render(start, end)
+        out.append((start, int(end), text))
+        if end >= n_tokens:
+            return out
+        start = max(end - overlap, start + 1)
 
 
 def mean_normalise(emb):
