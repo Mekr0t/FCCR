@@ -50,6 +50,26 @@ def load_inputs(cfg):
     return runs, weights
 
 
+def check_top_n(top_n):
+    """Candidate recall is reported at max(RECALL_KS), so the fused lists must be at least that deep."""
+    if top_n < max(RECALL_KS):
+        raise ValueError(f"top_n={top_n} is below max(RECALL_KS)={max(RECALL_KS)}: candidate recall "
+                         f"S@{'/'.join(map(str, RECALL_KS))} would not be comparable; use top_n >= {max(RECALL_KS)}")
+
+
+def validate_inputs(input_names, runs, units, ref_posts):
+    """Check every source ranking before fusion: exact reference post set, and (via
+    assert_predictions_in_pool) full coverage, no duplicates and every id inside the post's pool.
+    Errors name the offending source run."""
+    for name, r in zip(input_names, runs):
+        if {str(p) for p in r} != ref_posts:
+            raise ValueError(f"input run {name} does not cover exactly the reference post set")
+        try:
+            assert_predictions_in_pool(r, units)
+        except ValueError as e:
+            raise ValueError(f"input run {name}: {e}") from None
+
+
 def _scores(preds, gold, post_langs, track, k):
     """(headline S@k, MRR@k, full metrics) with the track's official aggregation."""
     m = evaluate(preds, gold, post_langs, k=k)
@@ -62,11 +82,9 @@ def run_one(cfg, allow_test=False):
     split = cfg.get("eval_split")
     if split == "test" and not allow_test:
         raise SystemExit("refusing to run fusion on the test split (final frozen config only; pass --allow-test)")
-    runs, weights = load_inputs(cfg)
     top_n, k = int(cfg.get("top_n", 100)), int(cfg.get("k", 10))
-    t0 = time.time()
-    preds = rrf_fuse(runs, weights, k=cfg["rrf_k"], top_n=top_n)
-    fuse_s = time.time() - t0
+    check_top_n(top_n)
+    runs, weights = load_inputs(cfg)
 
     official = "track" in cfg
     if official:
@@ -74,10 +92,10 @@ def run_one(cfg, allow_test=False):
         units = eval_units(split_dir, track, split)
         gold = {p: set(v) for p, v in load_reference(split_dir, track).items()}
         post_langs = {p: u["lang"] for u in units for p in u["post_ids"]}
-        ref_posts = {str(p) for p in gold}
-        for inp, r in zip(cfg["inputs"], runs):
-            if {str(p) for p in r} != ref_posts:
-                raise ValueError(f"input run {inp['run']} does not cover exactly the reference post set")
+        validate_inputs([inp["run"] for inp in cfg["inputs"]], runs, units, {str(p) for p in gold})
+        t0 = time.time()
+        preds = rrf_fuse(runs, weights, k=cfg["rrf_k"], top_n=top_n)
+        fuse_s = time.time() - t0
         assert_predictions_in_pool(preds, units)
         pool = "per-language" if track == "monolingual" else "all"
     else:
@@ -89,6 +107,9 @@ def run_one(cfg, allow_test=False):
         gold = gold_map(mapping)
         post_langs = {p: (post_language(posts.loc[p]) if p in posts.index else "unk") for p in gold}
         track, pool, split = "-", "all", "sample"
+        t0 = time.time()
+        preds = rrf_fuse(runs, weights, k=cfg["rrf_k"], top_n=top_n)
+        fuse_s = time.time() - t0
 
     headline, mrr, metrics = _scores(preds, gold, post_langs, track, k)
     macro = metrics.get("macro_avg_s_at_k") if (track == "monolingual" or not official) else None

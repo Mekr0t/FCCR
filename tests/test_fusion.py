@@ -156,3 +156,42 @@ def test_test_split_is_refused():
 
     with pytest.raises(SystemExit):
         run_fusion.run_one({"eval_split": "test", "inputs": [], "rrf_k": 60})
+
+
+def _units():
+    return [{"lang": "eng", "post_ids": [1, 2], "pool_fc_ids": list(range(100, 130))}]
+
+
+def _ok_run():
+    return {"1": list(range(100, 125)), "2": list(range(105, 130))}
+
+
+def test_validate_inputs_accepts_valid_runs():
+    import run_fusion
+    run_fusion.validate_inputs(["a", "b"], [_ok_run(), _ok_run()], _units(), {"1", "2"})
+
+
+def test_out_of_pool_id_deep_in_one_input_raises_and_names_run():
+    # reviewer scenario: an out-of-pool id at rank 100 would be cut off by top_n after fusion
+    import run_fusion
+    bad = _ok_run()
+    bad["1"] = list(range(100, 130)) + list(range(200, 269)) + [999999]  # id 999999 at rank 100
+    assert len(bad["1"]) == 100
+    with pytest.raises(ValueError, match=r"input run bad_run.*outside the pool"):
+        run_fusion.validate_inputs(["good_run", "bad_run"], [_ok_run(), bad], _units(), {"1", "2"})
+
+
+def test_input_with_wrong_post_set_names_run():
+    import run_fusion
+    with pytest.raises(ValueError, match="input run short_run"):
+        run_fusion.validate_inputs(["short_run"], [{"1": list(range(100, 125))}], _units(), {"1", "2"})
+
+
+def test_top_n_below_recall_depth_raises():
+    import run_fusion
+    run_fusion.check_top_n(100)
+    with pytest.raises(ValueError, match="top_n=50"):
+        run_fusion.check_top_n(50)
+    # also enforced by run_one before any input is read
+    with pytest.raises(ValueError, match="top_n=50"):
+        run_fusion.run_one({"inputs": [], "rrf_k": 60, "top_n": 50})
