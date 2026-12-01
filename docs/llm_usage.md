@@ -381,3 +381,15 @@ All numbers reported in the project come from running the code in this repositor
   
   Existing issues were not edited or closed.
 - **Verification:** the content was derived from the open issues #8–#16, the judge findings on #25, `CONTRIBUTING.md` and the assignment's bonus criteria. The human reviews the issues on GitHub; no code or results were changed.
+
+## Session 12 — 2026-12-01 (review fixes for PRs #22–#25)
+
+### 35. Review fixes for PR #25 (S2-5 baseline consistency, candidate cut-off, report caveat)
+- **Date / human:** 2026-12-01, Roman Šafranko (`Mekr0t`). **Tool / model:** Claude Code, main session Claude Opus 5.5 (`claude-opus-5-5`) briefed the task; implementation by a Claude Sonnet 5.5 worker subagent (`claude-sonnet-5-5`); judge pending. Records 32, 33 and 34 are the review fixes on the branches of PRs #22, #23 and #24.
+- **Prompt:** the human asked (in English) the main session to summarize the review comments on their open PRs, then "can you start working on those fixes please". The main session turned reviewer jakub-spisak's three findings on PR #25 into a written brief.
+- **What was done:**
+  - Saved baseline: `check_baseline_consistency` in `src/temporal.py`, called from `scripts/run_temporal.py` when a fusion base is loaded. It raises a `ValueError` naming the base run unless the RRF scores recomputed from the current input artifacts reproduce the saved ranking (same post set, saved candidates all present, score non-increasing along the saved order, no unlisted candidate scoring above the last saved one). Ties are not re-resolved, since that rule lives in `run_fusion`/`fusion.py`, which this branch does not touch. Saving fused scores next to the ranking would be a later change in `run_fusion.py`.
+  - Candidate depth: `rescore` now slices each post's baseline to the top `top_n` (100) before scoring, so rank 101 can no longer displace rank 100.
+  - Report: `results/temporal/temporal_analysis.md` justification now states the timestamp assumption and cites the task page and task paper without claiming the organizers allow or forbid it.
+  - Tests: `check_baseline_consistency` accept/reject cases and a 101-entry baseline regression in `tests/test_temporal.py`.
+- **Verification:** full suite 1069 passed / 873 skipped before, 1072 passed / 873 skipped after. All 76 committed dev configs were re-run with the fixed code: every fusion base passed the consistency check, all baselines hold at most 100 entries per post (so finding 2 changes no result), and the metrics are identical (mono best lam 0.1 S@10 0.9169 / MRR 0.7205, cross best lam 0.3 0.7283 / 0.4637; lam = 0 runs equal their bases). Only the `timing.rescore_s` field differed, and those files were restored. No dataset text was printed or committed; the test split was not touched.
