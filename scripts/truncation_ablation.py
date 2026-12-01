@@ -42,6 +42,14 @@ def load_preds(run):
         return {int(p): v for p, v in json.load(f).items()}
 
 
+def require_covered(what, have, expected):
+    """Raise if `have` lacks any id of `expected` (a silent default would bias the table)."""
+    missing = sorted(set(expected) - set(have))
+    if missing:
+        raise ValueError(f"{what} is missing {len(missing)} of {len(set(expected))} expected dev posts "
+                         f"(first ids: {missing[:5]}); regenerate it before building the table")
+
+
 def main():
     ids, ntok = np.load(os.path.join(CACHE, "ids.npy")), np.load(os.path.join(CACHE, "ntok.npy"))
     over = {int(i) for i, n in zip(ids, ntok) if n > 512}
@@ -51,6 +59,7 @@ def main():
         gold = {int(p): set(v) for p, v in load_reference(SPLIT_DIR, track).items()}
         langs = {p: u["lang"] for u in units for p in u["post_ids"]}
         post_ids = list(langs)
+        require_covered(f"token-count cache {CACHE}", (int(i) for i in ids), post_ids)
         aff = [p for p in post_ids if p in over]
         una = [p for p in post_ids if p not in over]
         md.append(f"### {track}: {len(post_ids)} dev posts, {len(aff)} affected ({len(aff) / len(post_ids):.1%}), {len(una)} unaffected\n")
@@ -63,6 +72,7 @@ def main():
         for suffix, label in RUNS:
             run = f"dense_{short}_dev_{suffix}"
             preds = load_preds(run)
+            require_covered(f"predictions of {run}", preds, post_ids)
             m = evaluate(preds, gold, langs, k=10)
             sa, su = subset_metrics(preds, gold, langs, aff), subset_metrics(preds, gold, langs, una)
             s = official_score(m, track)
