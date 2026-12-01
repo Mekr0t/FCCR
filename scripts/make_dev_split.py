@@ -10,6 +10,7 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
@@ -18,6 +19,15 @@ from src.analysis_split import DEFAULT_SEED, split_dev_posts  # noqa: E402
 
 DEFAULT_DIR = os.path.join(ROOT, "data", "raw", "semeval2025_task7_data", "train_dev_sets")
 DEFAULT_OUT = os.path.join(ROOT, "configs", "splits", "dev_error_analysis_split.json")
+
+
+def write_json(path, obj):
+    """Write obj as JSON, creating the parent directory (works for a bare filename too)."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(obj, f, indent=1)
+        f.write("\n")
 
 
 def main():
@@ -38,10 +48,7 @@ def main():
         "heldout": res["heldout"],
         "counts": res["counts"],
     }
-    os.makedirs(os.path.dirname(args.out), exist_ok=True)
-    with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(out, f, indent=1)
-        f.write("\n")
+    write_json(args.out, out)
 
     print(f"{'stratum':<12}{'analysis':>10}{'heldout':>10}")
     for s, c in res["counts"].items():

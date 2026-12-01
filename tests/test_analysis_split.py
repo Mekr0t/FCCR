@@ -57,3 +57,13 @@ def test_seed_changes_assignment(tmp_path):
     d = _write(tmp_path)
     base = split_dev_posts(d, seed=1)["analysis"]
     assert any(split_dev_posts(d, seed=s)["analysis"] != base for s in range(2, 12))
+
+
+def test_write_json_bare_filename(tmp_path, monkeypatch):
+    from scripts.make_dev_split import write_json
+
+    monkeypatch.chdir(tmp_path)
+    write_json("split.json", {"a": 1})
+    assert json.loads((tmp_path / "split.json").read_text()) == {"a": 1}
+    write_json("nested/dir/split.json", {"b": 2})
+    assert json.loads((tmp_path / "nested" / "dir" / "split.json").read_text()) == {"b": 2}
