@@ -156,3 +156,78 @@ def test_test_split_is_refused():
 
     with pytest.raises(SystemExit):
         run_fusion.run_one({"eval_split": "test", "inputs": [], "rrf_k": 60})
+
+
+def _units():
+    return [{"lang": "eng", "post_ids": [1, 2], "pool_fc_ids": list(range(100, 130))}]
+
+
+def _ok_run():
+    return {"1": list(range(100, 125)), "2": list(range(105, 130))}
+
+
+def test_validate_inputs_accepts_valid_runs():
+    import run_fusion
+    run_fusion.validate_inputs(["a", "b"], [_ok_run(), _ok_run()], _units(), {"1", "2"})
+
+
+def test_out_of_pool_id_deep_in_one_input_raises_and_names_run():
+    # reviewer scenario: an out-of-pool id at rank 100 would be cut off by top_n after fusion
+    import run_fusion
+    bad = _ok_run()
+    bad["1"] = list(range(100, 130)) + list(range(200, 269)) + [999999]  # 69 out-of-pool ids, then 999999
+    assert len(bad["1"]) == 100
+    with pytest.raises(ValueError, match=r"input run bad_run.*outside the pool"):
+        run_fusion.validate_inputs(["good_run", "bad_run"], [_ok_run(), bad], _units(), {"1", "2"})
+
+
+def test_input_with_wrong_post_set_names_run():
+    import run_fusion
+    with pytest.raises(ValueError, match="input run short_run"):
+        run_fusion.validate_inputs(["short_run"], [{"1": list(range(100, 125))}], _units(), {"1", "2"})
+
+
+def test_top_n_below_recall_depth_raises():
+    import run_fusion
+    run_fusion.check_top_n(100)
+    with pytest.raises(ValueError, match="top_n=50"):
+        run_fusion.check_top_n(50)
+    # also enforced by run_one before any input is read
+    with pytest.raises(ValueError, match="top_n=50"):
+        run_fusion.run_one({"inputs": [], "rrf_k": 60, "top_n": 50})
+
+def _deep_units():
+    return [{"lang": "eng", "post_ids": [1, 2], "pool_fc_ids": list(range(1000, 1120))}]
+
+
+def _deep_bad_run():
+    """Ranks 1-99 all in the pool; ONLY rank 100 is out of the pool."""
+    ok = {"1": list(range(1000, 1100)), "2": list(range(1000, 1100))}
+    bad = {"1": list(range(1000, 1099)) + [999999], "2": list(range(1000, 1100))}
+    assert all(f in range(1000, 1120) for f in bad["1"][:99]) and len(bad["1"]) == 100
+    return ok, bad
+
+
+def test_only_rank_100_out_of_pool_is_caught_and_names_run():
+    import run_fusion
+    ok, bad = _deep_bad_run()
+    run_fusion.validate_inputs(["good_run"], [ok], _deep_units(), {"1", "2"})
+    with pytest.raises(ValueError, match=r"input run bad_run.*outside the pool"):
+        run_fusion.validate_inputs(["good_run", "bad_run"], [ok, bad], _deep_units(), {"1", "2"})
+
+
+def test_run_one_rejects_rank_100_out_of_pool_input(monkeypatch):
+    import run_fusion
+    ok, bad = _deep_bad_run()
+    by_name = {"good_run": ok, "bad_run": bad}
+    monkeypatch.setattr(run_fusion, "resolve", lambda p: p)
+    monkeypatch.setattr(run_fusion, "eval_units", lambda *a, **k: _deep_units())
+    monkeypatch.setattr(run_fusion, "load_reference", lambda *a, **k: {"1": [1000], "2": [1000]})
+    monkeypatch.setattr(run_fusion, "load_inputs", lambda cfg: (
+        [by_name[i["run"]] for i in cfg["inputs"]], [float(i["weight"]) for i in cfg["inputs"]]))
+    cfg = {"run_name": "tmp_should_not_exist", "data_dir": "x", "track": "monolingual", "eval_split": "dev",
+           "inputs": [{"run": "good_run", "weight": 1.0}, {"run": "bad_run", "weight": 1.0}],
+           "rrf_k": 60, "top_n": 100}
+    with pytest.raises(ValueError, match=r"input run bad_run.*outside the pool"):
+        run_fusion.run_one(cfg)
+    assert not os.path.exists(os.path.join(ROOT, "results", "tmp_should_not_exist"))
