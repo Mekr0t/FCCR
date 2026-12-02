@@ -44,7 +44,10 @@ SYSTEMS = {
 FILTER_DEF = ("drop every candidate with fact-check time strictly after the post time (dt = post - fact-check < 0 days); "
               "candidates with a missing timestamp on either side are kept; order of survivors kept; gold unchanged")
 APPROX_NOTE = ("The filter is applied to the existing top-100 lists, not to a re-run of retrieval over a filtered pool; "
-               "candidates beyond rank 100 are not backfilled, so filtered numbers are a lower bound on a true filtered retrieval. "
+               "candidates beyond rank 100 are not backfilled. For the single dense run (dense base rows) the filtered numbers are "
+               "therefore a lower bound on a true filtered retrieval. For the RRF and temporal rows the scores depend on the "
+               "unfiltered input ranks, so filtering before fusion/re-scoring could reorder the survivors in either direction: "
+               "those rows are approximations whose direction is not guaranteed. "
                "The LLR prior was fitted on unfiltered train data and is not refitted.")
 
 
