@@ -1,0 +1,223 @@
+{
+  "split": "dev",
+  "filter": "drop every candidate with fact-check time strictly after the post time (dt = post - fact-check < 0 days); candidates with a missing timestamp on either side are kept; order of survivors kept; gold unchanged",
+  "approximation": "The filter is applied to the existing top-100 lists, not to a re-run of retrieval over a filtered pool; candidates beyond rank 100 are not backfilled, so filtered numbers are a lower bound on a true filtered retrieval. The LLR prior was fitted on unfiltered train data and is not refitted.",
+  "tracks": {
+    "monolingual": [
+      {
+        "system": "RRF B (base)",
+        "run": "rrf_mono_dev_B_k10_wb0.3",
+        "n_posts": 1891,
+        "unfiltered": {
+          "s_at_10": 0.8833017807725349,
+          "mrr_at_10": 0.6686644364423064
+        },
+        "filtered": {
+          "s_at_10": 0.20986258780787412,
+          "mrr_at_10": 0.16133320431649797
+        },
+        "answerable_posts": 445,
+        "answerable_share": 0.23532522474881015,
+        "filtered_s_at_10_on_answerable_micro": 0.8898876404494382,
+        "unfiltered_s_at_10_on_answerable_micro": 0.9011235955056179,
+        "unfiltered_s_at_10_micro_all": 0.8704389212057113,
+        "filtered_s_at_10_micro_all": 0.2094130089899524,
+        "posts_with_lt10_candidates_after_filter": 128,
+        "posts_with_lt10_candidates_before_filter": 0,
+        "candidates_removed": 79077,
+        "candidates_removed_share": 0.4181755684822845,
+        "candidates_kept_for_missing_timestamp": 16972,
+        "candidates_kept_for_missing_timestamp_share": 0.08975145425700687
+      },
+      {
+        "system": "RRF B + temporal LLR",
+        "run": "temporal_mono_dev_rrfB_llr_l0.1",
+        "n_posts": 1891,
+        "unfiltered": {
+          "s_at_10": 0.916916565613572,
+          "mrr_at_10": 0.7205111085924364
+        },
+        "filtered": {
+          "s_at_10": 0.2104692271812651,
+          "mrr_at_10": 0.16039427295491704
+        },
+        "answerable_posts": 445,
+        "answerable_share": 0.23532522474881015,
+        "filtered_s_at_10_on_answerable_micro": 0.8921348314606742,
+        "unfiltered_s_at_10_on_answerable_micro": 0.898876404494382,
+        "unfiltered_s_at_10_micro_all": 0.9042834479111581,
+        "filtered_s_at_10_micro_all": 0.20994182971972503,
+        "posts_with_lt10_candidates_after_filter": 128,
+        "posts_with_lt10_candidates_before_filter": 0,
+        "candidates_removed": 79077,
+        "candidates_removed_share": 0.4181755684822845,
+        "candidates_kept_for_missing_timestamp": 16972,
+        "candidates_kept_for_missing_timestamp_share": 0.08975145425700687
+      },
+      {
+        "system": "dense (base)",
+        "run": "dense_mono_dev_both",
+        "n_posts": 1891,
+        "unfiltered": {
+          "s_at_10": 0.8617389873023105,
+          "mrr_at_10": 0.6563585510878837
+        },
+        "filtered": {
+          "s_at_10": 0.20475308530952066,
+          "mrr_at_10": 0.1566629389581267
+        },
+        "answerable_posts": 445,
+        "answerable_share": 0.23532522474881015,
+        "filtered_s_at_10_on_answerable_micro": 0.8696629213483146,
+        "unfiltered_s_at_10_on_answerable_micro": 0.8898876404494382,
+        "unfiltered_s_at_10_micro_all": 0.8455843469063987,
+        "filtered_s_at_10_micro_all": 0.20465362242199894,
+        "posts_with_lt10_candidates_after_filter": 146,
+        "posts_with_lt10_candidates_before_filter": 0,
+        "candidates_removed": 79849,
+        "candidates_removed_share": 0.422258064516129,
+        "candidates_kept_for_missing_timestamp": 17215,
+        "candidates_kept_for_missing_timestamp_share": 0.09103648863035431
+      },
+      {
+        "system": "dense + temporal LLR",
+        "run": "temporal_mono_dev_dense_llr_l0.1",
+        "n_posts": 1891,
+        "unfiltered": {
+          "s_at_10": 0.8954797401115916,
+          "mrr_at_10": 0.6411919934095529
+        },
+        "filtered": {
+          "s_at_10": 0.2019544611694331,
+          "mrr_at_10": 0.13626689536121342
+        },
+        "answerable_posts": 445,
+        "answerable_share": 0.23532522474881015,
+        "filtered_s_at_10_on_answerable_micro": 0.8696629213483146,
+        "unfiltered_s_at_10_on_answerable_micro": 0.8786516853932584,
+        "unfiltered_s_at_10_micro_all": 0.8836594394500265,
+        "filtered_s_at_10_micro_all": 0.20465362242199894,
+        "posts_with_lt10_candidates_after_filter": 146,
+        "posts_with_lt10_candidates_before_filter": 0,
+        "candidates_removed": 79849,
+        "candidates_removed_share": 0.422258064516129,
+        "candidates_kept_for_missing_timestamp": 17215,
+        "candidates_kept_for_missing_timestamp_share": 0.09103648863035431
+      }
+    ],
+    "crosslingual": [
+      {
+        "system": "RRF B (base)",
+        "run": "rrf_cross_dev_B_k30_wb0.5",
+        "n_posts": 552,
+        "unfiltered": {
+          "s_at_10": 0.6503623188405797,
+          "mrr_at_10": 0.40504586496434325
+        },
+        "filtered": {
+          "s_at_10": 0.15579710144927536,
+          "mrr_at_10": 0.1083829365079365
+        },
+        "answerable_posts": 118,
+        "answerable_share": 0.213768115942029,
+        "filtered_s_at_10_on_answerable_micro": 0.7288135593220338,
+        "unfiltered_s_at_10_on_answerable_micro": 0.7372881355932204,
+        "unfiltered_s_at_10_micro_all": 0.6503623188405797,
+        "filtered_s_at_10_micro_all": 0.15579710144927536,
+        "posts_with_lt10_candidates_after_filter": 15,
+        "posts_with_lt10_candidates_before_filter": 0,
+        "candidates_removed": 21557,
+        "candidates_removed_share": 0.39052536231884055,
+        "candidates_kept_for_missing_timestamp": 5925,
+        "candidates_kept_for_missing_timestamp_share": 0.10733695652173914
+      },
+      {
+        "system": "RRF B + temporal LLR",
+        "run": "temporal_cross_dev_rrfB_llr_l0.3",
+        "n_posts": 552,
+        "unfiltered": {
+          "s_at_10": 0.7282608695652174,
+          "mrr_at_10": 0.46374870600414075
+        },
+        "filtered": {
+          "s_at_10": 0.15217391304347827,
+          "mrr_at_10": 0.1075267425810904
+        },
+        "answerable_posts": 118,
+        "answerable_share": 0.213768115942029,
+        "filtered_s_at_10_on_answerable_micro": 0.711864406779661,
+        "unfiltered_s_at_10_on_answerable_micro": 0.7203389830508474,
+        "unfiltered_s_at_10_micro_all": 0.7282608695652174,
+        "filtered_s_at_10_micro_all": 0.15217391304347827,
+        "posts_with_lt10_candidates_after_filter": 15,
+        "posts_with_lt10_candidates_before_filter": 0,
+        "candidates_removed": 21557,
+        "candidates_removed_share": 0.39052536231884055,
+        "candidates_kept_for_missing_timestamp": 5925,
+        "candidates_kept_for_missing_timestamp_share": 0.10733695652173914
+      },
+      {
+        "system": "dense (base)",
+        "run": "dense_cross_dev_eng",
+        "n_posts": 552,
+        "unfiltered": {
+          "s_at_10": 0.5905797101449275,
+          "mrr_at_10": 0.3441453876236485
+        },
+        "filtered": {
+          "s_at_10": 0.1358695652173913,
+          "mrr_at_10": 0.09060630894870025
+        },
+        "answerable_posts": 118,
+        "answerable_share": 0.213768115942029,
+        "filtered_s_at_10_on_answerable_micro": 0.635593220338983,
+        "unfiltered_s_at_10_on_answerable_micro": 0.6440677966101694,
+        "unfiltered_s_at_10_micro_all": 0.5905797101449275,
+        "filtered_s_at_10_micro_all": 0.1358695652173913,
+        "posts_with_lt10_candidates_after_filter": 14,
+        "posts_with_lt10_candidates_before_filter": 0,
+        "candidates_removed": 21837,
+        "candidates_removed_share": 0.39559782608695654,
+        "candidates_kept_for_missing_timestamp": 6802,
+        "candidates_kept_for_missing_timestamp_share": 0.12322463768115942
+      },
+      {
+        "system": "dense + temporal LLR",
+        "run": "temporal_cross_dev_dense_llr_l0.3",
+        "n_posts": 552,
+        "unfiltered": {
+          "s_at_10": 0.644927536231884,
+          "mrr_at_10": 0.39626538417299284
+        },
+        "filtered": {
+          "s_at_10": 0.125,
+          "mrr_at_10": 0.06498447204968945
+        },
+        "answerable_posts": 118,
+        "answerable_share": 0.213768115942029,
+        "filtered_s_at_10_on_answerable_micro": 0.5847457627118644,
+        "unfiltered_s_at_10_on_answerable_micro": 0.5338983050847458,
+        "unfiltered_s_at_10_micro_all": 0.644927536231884,
+        "filtered_s_at_10_micro_all": 0.125,
+        "posts_with_lt10_candidates_after_filter": 14,
+        "posts_with_lt10_candidates_before_filter": 0,
+        "candidates_removed": 21837,
+        "candidates_removed_share": 0.39559782608695654,
+        "candidates_kept_for_missing_timestamp": 6802,
+        "candidates_kept_for_missing_timestamp_share": 0.12322463768115942
+      }
+    ]
+  },
+  "gold_after_post": {
+    "monolingual": {
+      "pairs_with_both_dates": 2104,
+      "gold_after_post": 1749,
+      "share": 0.8312737642585551
+    },
+    "crosslingual": {
+      "pairs_with_both_dates": 606,
+      "gold_after_post": 511,
+      "share": 0.8432343234323433
+    }
+  }
+}
