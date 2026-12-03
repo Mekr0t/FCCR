@@ -1,0 +1,14 @@
+run_name: rerank_cross_dev_eng_n50_ce
+data_dir: data/raw/semeval2025_task7_data/train_dev_sets
+track: crosslingual
+eval_split: dev
+candidates: rrf_cross_dev_B_k30_wb0.5
+model: BAAI/bge-reranker-v2-m3
+model_label: bge-reranker-v2-m3
+max_length: 512
+batch_size: 16
+k: 10
+top_n: 100
+text_variant: eng
+rerank_n: 50
+method: ce

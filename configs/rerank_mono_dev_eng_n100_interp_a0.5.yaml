@@ -1,0 +1,15 @@
+run_name: rerank_mono_dev_eng_n100_interp_a0.5
+data_dir: data/raw/semeval2025_task7_data/train_dev_sets
+track: monolingual
+eval_split: dev
+candidates: rrf_mono_dev_B_k10_wb0.3
+model: BAAI/bge-reranker-v2-m3
+model_label: bge-reranker-v2-m3
+max_length: 512
+batch_size: 16
+k: 10
+top_n: 100
+text_variant: eng
+rerank_n: 100
+method: interp
+alpha: 0.5
