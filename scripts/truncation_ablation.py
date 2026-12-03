@@ -50,8 +50,24 @@ def require_covered(what, have, expected):
                          f"(first ids: {missing[:5]}); regenerate it before building the table")
 
 
+def require_consistent_cache(ids, ntok, cache_dir=CACHE):
+    """Raise if the token-count cache has unequal ids/ntok lengths or duplicate ids (zip would drop rows)."""
+    if len(ids) != len(ntok):
+        raise ValueError(f"token-count cache {cache_dir} is inconsistent: {len(ids)} ids vs {len(ntok)} token counts; "
+                         "regenerate it before building the table")
+    seen, dups = set(), []
+    for i in (int(x) for x in ids):
+        if i in seen and i not in dups:
+            dups.append(i)
+        seen.add(i)
+    if dups:
+        raise ValueError(f"token-count cache {cache_dir} has duplicate ids (first: {dups[:5]}); "
+                         "regenerate it before building the table")
+
+
 def main():
     ids, ntok = np.load(os.path.join(CACHE, "ids.npy")), np.load(os.path.join(CACHE, "ntok.npy"))
+    require_consistent_cache(ids, ntok, CACHE)
     over = {int(i) for i, n in zip(ids, ntok) if n > 512}
     md, summary = [], {}
     for short, track in TRACKS:

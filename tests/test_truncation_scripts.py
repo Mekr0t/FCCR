@@ -80,14 +80,28 @@ def test_chunk_posts_long_prefix_stays_within_limit(monkeypatch):
     assert out[7].shape[0] == info["n_chunks"] > 2
 
 
-def _fixture(tmp_path, monkeypatch, cache_ids, pred_rows):
+def test_require_consistent_cache_passes_on_consistent_input():
+    ta.require_consistent_cache(np.array([1, 2]), np.array([510, 600]))
+
+
+def test_require_consistent_cache_fails_on_unequal_lengths():
+    with pytest.raises(ValueError, match="2 ids vs 1 token counts"):
+        ta.require_consistent_cache(np.array([1, 2]), np.array([510]))
+
+
+def test_require_consistent_cache_fails_on_duplicate_ids():
+    with pytest.raises(ValueError, match="duplicate ids.*101"):
+        ta.require_consistent_cache(np.array([101, 101, 102]), np.array([510, 600, 600]))
+
+
+def _fixture(tmp_path, monkeypatch, cache_ids, pred_rows, ntok=None):
     """Tiny two-post dev fixture wired into truncation_ablation.main (no dataset)."""
     import json
 
     cache = tmp_path / "cache"
     cache.mkdir()
     np.save(cache / "ids.npy", np.array(cache_ids))
-    np.save(cache / "ntok.npy", np.array([600] * len(cache_ids)))
+    np.save(cache / "ntok.npy", np.array([600] * len(cache_ids) if ntok is None else ntok))
     run = tmp_path / "results" / "dense_mono_dev_orig"
     run.mkdir(parents=True)
     (run / "predictions.json").write_text(json.dumps({str(p): list(range(10)) for p in pred_rows}))
@@ -107,4 +121,16 @@ def test_main_fails_when_cache_misses_a_post(tmp_path, monkeypatch):
 def test_main_fails_when_predictions_miss_a_row(tmp_path, monkeypatch):
     _fixture(tmp_path, monkeypatch, cache_ids=[101, 102], pred_rows=[101])
     with pytest.raises(ValueError, match="predictions of dense_mono_dev_orig.*102"):
+        ta.main()
+
+
+def test_main_fails_when_ntok_shorter_than_ids(tmp_path, monkeypatch):
+    _fixture(tmp_path, monkeypatch, cache_ids=[101, 102], pred_rows=[101, 102], ntok=[510])
+    with pytest.raises(ValueError, match="2 ids vs 1 token counts"):
+        ta.main()
+
+
+def test_main_fails_on_duplicate_cache_ids(tmp_path, monkeypatch):
+    _fixture(tmp_path, monkeypatch, cache_ids=[101, 101, 102], pred_rows=[101, 102], ntok=[510, 600, 600])
+    with pytest.raises(ValueError, match="duplicate ids.*101"):
         ta.main()
