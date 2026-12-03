@@ -1,0 +1,52 @@
+# Config for scripts/make_figures.py (issue #28, S2-13). Not in configs/*.yaml on purpose: that glob is
+# reserved for runner configs (tests/test_configs.py checks run_name, data_dir, ... for every file there).
+#
+# Inputs are committed aggregate JSONs only: results/<run>/metrics.json and results/temporal/delta_hist.json.
+# Every run must be a dev run (the script refuses anything else). Paths are relative to --root (default: repo root).
+#
+# NOTE (state when written): the runs below live on unmerged stage-2 branches (s2-4-truncation, s2-5-temporal);
+# the script exits with a list of the missing files until they are on the current branch.
+
+output_dir: report/stage2/figures
+formats: [pdf, png]          # pdf = vector, for LaTeX; png = quick preview
+
+temporal:
+  delta_hist: results/temporal/delta_hist.json
+  groups:                    # keys under tracks.<track> in delta_hist.json
+    - {key: gold, label: gold fact-check}
+    - {key: random, label: random fact-check}
+    - {key: hardneg_top10, label: "hard negative (mE5 top-10)"}
+
+# Dev S@10 per step (headline_s_at_10: mono = macro over languages, cross = micro over posts).
+# branch: true = the step was measured on a dense-only run and is NOT contained in the following steps
+# (the RRF / temporal runs were built on dense_mono_dev_both / dense_cross_dev_eng, not on the truncation variants).
+# Hence the branch step is drawn hatched and placed next to the dense run it modifies, not in the chain.
+ablation:
+  monolingual:
+    - {label: "BM25 (stem+stop, orig+eng)", run: bm25_mono_dev_both_stem_stop_thai}
+    - {label: "mE5-large zero-shot", run: dense_mono_dev_both}
+    - {label: "chunk-max, long posts (dense only; not in later steps)", run: dense_mono_dev_both_chunkmax, branch: true}
+    - {label: "RRF (2 BM25 + mE5)", run: rrf_mono_dev_B_k10_wb0.3}
+    - {label: "+ temporal LLR (current best)", run: temporal_mono_dev_rrfB_llr_l0.1}  # TODO(#26): replace with the frozen final run
+  crosslingual:
+    - {label: "BM25 (stem+stop, eng)", run: bm25_cross_dev_eng_stem_stop}
+    - {label: "mE5-large zero-shot (eng)", run: dense_cross_dev_eng}
+    - {label: "orig+eng mean (dense only; not in later steps)", run: dense_cross_dev_origeng_mean, branch: true}
+    - {label: "RRF (2 BM25 + mE5)", run: rrf_cross_dev_B_k30_wb0.5}
+    - {label: "+ temporal LLR (current best)", run: temporal_cross_dev_rrfB_llr_l0.3}  # TODO(#26): replace with the frozen final run
+
+# Per-language dev S@10 (monolingual only; the crosslingual track has no language breakdown).
+per_language:
+  monolingual:
+    baseline: {label: "mE5-large zero-shot", run: dense_mono_dev_both}
+    final: {label: "+ temporal LLR (current best)", run: temporal_mono_dev_rrfB_llr_l0.1}  # TODO(#26): replace with the frozen final run
+
+# S@K for K = 10, 20, 50, 100: K=10 is headline_s_at_10, the others are candidate_recall.s_at_{20,50,100}.
+# Only fusion / temporal runs carry candidate_recall, so BM25 and dense runs are not listed.
+recall:
+  monolingual:
+    - {label: "RRF (2 BM25 + mE5)", run: rrf_mono_dev_B_k10_wb0.3}
+    - {label: "+ temporal LLR (current best)", run: temporal_mono_dev_rrfB_llr_l0.1}  # TODO(#26)
+  crosslingual:
+    - {label: "RRF (2 BM25 + mE5)", run: rrf_cross_dev_B_k30_wb0.5}
+    - {label: "+ temporal LLR (current best)", run: temporal_cross_dev_rrfB_llr_l0.3}  # TODO(#26)
