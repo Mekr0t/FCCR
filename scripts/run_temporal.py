@@ -6,8 +6,10 @@ Usage:
 
 Config keys: run_name, data_dir, track, eval_split, k (10), top_n (100), text_variant and
 model_label (results.md columns only); `base_run` (results/<base_run>/predictions.json is the
-candidate list; if the base run's metrics.json is a fusion run its RRF scores are recomputed from
-its inputs and checked exactly (rrf_fuse) against the saved ranking, otherwise 1/(60+rank) is used); `feature` (llr | decay); `lam` (>= 0; 0 reproduces
+candidate list; if the base run's metrics.json is a fusion run, the fused scores saved next to it
+(results/<base_run>/scores.json, written by run_fusion.py) are used and validated against the saved
+ranking; they are never recomputed from the input runs, which may have been regenerated since;
+otherwise 1/(60+rank) is used); `feature` (llr | decay); `lam` (>= 0; 0 reproduces
 the base run); `tau` (days, decay only); `prior` (path of the fitted LLR prior json, default
 results/temporal/llr_prior.json; llr only).
 
@@ -40,7 +42,7 @@ from run_fusion import RECALL_KS, _scores  # noqa: E402
 from src.checks import assert_predictions_in_pool  # noqa: E402
 from src.data import eval_units, load_reference, load_split  # noqa: E402
 from src.evaluate import save_predictions  # noqa: E402
-from src.temporal import Decay, LLRPrior, check_baseline_consistency, check_baseline_exact, rank_scores, rescore, rrf_scores, times_from_frame  # noqa: E402
+from src.temporal import Decay, LLRPrior, check_baseline_consistency, rank_scores, rescore, times_from_frame  # noqa: E402
 
 DEFAULT_PRIOR = "results/temporal/llr_prior.json"
 _CACHE = {}
@@ -59,6 +61,24 @@ def load_times(data_dir):
     return _CACHE[data_dir]
 
 
+def load_saved_scores(base_run, preds):
+    """Fused scores {post: {fc_id: score}} saved with a fusion run, validated against its saved ranking."""
+    rel = os.path.join("results", base_run, "scores.json")
+    if not os.path.isfile(resolve(rel)):
+        raise FileNotFoundError(f"base run {base_run!r} has no scores.json; re-run the fusion config: "
+                                f"scripts/run_fusion.py --config configs/{base_run}.yaml")
+    raw = _read_json(rel)
+    scores = {str(p): {int(f): float(v) for f, v in d.items()} for p, d in raw.items()}
+    name = f"base run {base_run!r}"
+    for p, fcs in preds.items():
+        missing = [f for f in fcs if int(f) not in scores.get(str(p), {})]
+        if missing:
+            raise ValueError(f"{name}: scores.json has no score for {len(missing)} saved candidate(s) of post {p}; "
+                             "re-run the fusion config")
+    check_baseline_consistency(preds, scores, name=name)
+    return scores
+
+
 def load_base(base_run):
     """(base predictions, base score dict, base record) of a finished run."""
     key = ("base", base_run)
@@ -66,12 +86,8 @@ def load_base(base_run):
         preds = _read_json(os.path.join("results", base_run, "predictions.json"))
         rec = _read_json(os.path.join("results", base_run, "metrics.json"))
         cfg = rec["config"]
-        if "inputs" in cfg:  # fusion run: recompute the fused scores from its inputs
-            runs = [_read_json(os.path.join("results", i["run"], "predictions.json")) for i in cfg["inputs"]]
-            weights = [float(i["weight"]) for i in cfg["inputs"]]
-            scores = rrf_scores(runs, weights, cfg["rrf_k"])
-            check_baseline_consistency(preds, scores, name=f"base run {base_run!r}")
-            check_baseline_exact(preds, runs, weights, cfg["rrf_k"], name=f"base run {base_run!r}")
+        if "inputs" in cfg:  # fusion run: the fused scores saved by run_fusion.py
+            scores = load_saved_scores(base_run, preds)
         else:
             scores = rank_scores(preds)
         _CACHE[key] = (preds, scores, rec)

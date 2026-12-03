@@ -218,36 +218,113 @@ def test_baseline_exact_accepts_and_rejects_tie_order_change():
         check_baseline_exact(swapped, [r1, r2], [1.0, 1.0], 60, name="fx")
 
 
-def test_load_base_rejects_changed_inputs(tmp_path, monkeypatch):
-    import json
+def _runner(monkeypatch, tmp_path):
     import sys
     from pathlib import Path
 
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
     import run_temporal
 
-    r1 = {"1": [10, 11, 12], "2": [20, 21, 22]}
-    r2 = {"1": [12, 11, 10], "2": [22, 21, 20]}
-    saved = rrf_fuse([r1, r2], [1.0, 0.5], k=60, top_n=3)
-
-    def put(name, preds, rec=None):
-        d = tmp_path / "results" / name
-        d.mkdir(parents=True, exist_ok=True)
-        (d / "predictions.json").write_text(json.dumps(preds))
-        (d / "metrics.json").write_text(json.dumps(rec or {"config": {}}))
-
-    put("in1", r1)
-    put("in2", r2)
-    cfg = {"inputs": [{"run": "in1", "weight": 1.0}, {"run": "in2", "weight": 0.5}], "rrf_k": 60}
-    put("fx_base", saved, {"config": cfg})
     monkeypatch.setattr(run_temporal, "resolve", lambda rel: str(tmp_path / rel))
     run_temporal._CACHE.clear()
-    run_temporal.load_base("fx_base")  # consistent: loads
-    run_temporal._CACHE.clear()
-    put("in2", {"1": [12, 13, 14], "2": r2["2"]})  # regenerated input, saved ranking untouched
-    with pytest.raises(ValueError, match="fx_base"):
-        run_temporal.load_base("fx_base")
-    run_temporal._CACHE.clear()
+    return run_temporal
+
+
+def _put(tmp_path, name, preds, rec=None):
+    import json
+
+    d = tmp_path / "results" / name
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "predictions.json").write_text(json.dumps(preds))
+    (d / "metrics.json").write_text(json.dumps(rec or {"config": {}}))
+
+
+def _fused_base(tmp_path, ra, rb, weights=(1.0, 1.0), k=60):
+    """Write input runs in1/in2, fuse them and save the base run the way run_fusion does (predictions + scores.json)."""
+    import json
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import run_fusion
+
+    saved = rrf_fuse([ra, rb], list(weights), k=k, top_n=3)
+    _put(tmp_path, "in1", ra)
+    _put(tmp_path, "in2", rb)
+    cfg = {"inputs": [{"run": "in1", "weight": weights[0]}, {"run": "in2", "weight": weights[1]}], "rrf_k": k}
+    _put(tmp_path, "fx_base", saved, {"config": cfg})
+    run_fusion.save_fused_scores(str(tmp_path / "results" / "fx_base" / "scores.json"), saved, [ra, rb], list(weights), k)
+    return saved, json
+
+
+def test_load_base_uses_saved_scores_not_regenerated_inputs(tmp_path, monkeypatch):
+    # Reviewer's case (PR #25): two equally weighted inputs A=[10,20,30], B=[10,30,20] fuse to the order
+    # [10,20,30] (20 and 30 tie exactly and the id breaks the tie). If B is regenerated as [10,20,30] the
+    # fused ORDER is still [10,20,30], so order-only checks accept it, but 20 now scores higher than 30
+    # and the normalised base term changes; with a small temporal bonus for 20 the reranked output flips from [10, 20, 30] to [20, 10, 30].
+    # load_base must therefore return the scores saved with the run, not recompute them from the inputs.
+    ra = {"1": [10, 20, 30], "2": [10, 20, 30]}
+    rb = {"1": [10, 30, 20], "2": [10, 30, 20]}
+    saved, json = _fused_base(tmp_path, ra, rb)
+    assert saved["1"] == [10, 20, 30]
+    rt = _runner(monkeypatch, tmp_path)
+    preds, scores0, _ = rt.load_base("fx_base")
+    day = 86400.0
+    post_time = {1: 0.0, 2: 0.0}
+    fc_time = {10: 0.0, 20: -0.2 * day, 30: 0.0}  # dt = 0.2 days for fc 20, 0 for the others
+    feat = lambda dt: np.where(np.isnan(dt), 0.0, dt)  # noqa: E731
+    before = rescore(preds, post_time, fc_time, feat, 0.1, scores0, top_n=3)["1"]
+    assert before == [10, 20, 30]
+
+    rb2 = {"1": [10, 20, 30], "2": [10, 20, 30]}  # regenerated input; fused order is unchanged
+    assert rrf_fuse([ra, rb2], [1.0, 1.0], k=60, top_n=3) == saved
+    (tmp_path / "results" / "in2" / "predictions.json").write_text(json.dumps(rb2))
+    rt._CACHE.clear()
+    preds2, scores1, _ = rt.load_base("fx_base")  # no error: the saved run is self-consistent
+    assert preds2 == preds and scores1 == scores0  # original saved scores, bit for bit
+    assert rescore(preds2, post_time, fc_time, feat, 0.1, scores1, top_n=3)["1"] == before
+    # what recomputing from the regenerated inputs would have produced: a different output
+    assert rescore(preds2, post_time, fc_time, feat, 0.1, rrf_scores([ra, rb2], [1.0, 1.0], 60), top_n=3)["1"] == [20, 10, 30]
+    rt._CACHE.clear()
+
+
+def test_load_base_missing_scores_json_is_a_clear_error(tmp_path, monkeypatch):
+    ra = {"1": [10, 11, 12], "2": [20, 21, 22]}
+    rb = {"1": [12, 11, 10], "2": [22, 21, 20]}
+    _fused_base(tmp_path, ra, rb, weights=(1.0, 0.5))
+    (tmp_path / "results" / "fx_base" / "scores.json").unlink()
+    rt = _runner(monkeypatch, tmp_path)
+    with pytest.raises(FileNotFoundError, match=r"fx_base.*run_fusion.py --config configs/fx_base.yaml"):
+        rt.load_base("fx_base")
+    rt._CACHE.clear()
+
+
+def test_load_base_rejects_scores_inconsistent_with_predictions(tmp_path, monkeypatch):
+    import json
+
+    ra = {"1": [10, 11, 12], "2": [20, 21, 22]}
+    rb = {"1": [12, 11, 10], "2": [22, 21, 20]}
+    saved, _ = _fused_base(tmp_path, ra, rb, weights=(1.0, 0.5))
+    path = tmp_path / "results" / "fx_base" / "scores.json"
+    good = json.loads(path.read_text())
+    rt = _runner(monkeypatch, tmp_path)
+    rt.load_base("fx_base")  # consistent: loads
+    rt._CACHE.clear()
+
+    def check(bad, match):
+        path.write_text(json.dumps(bad))
+        rt._CACHE.clear()
+        with pytest.raises(ValueError, match=match):
+            rt.load_base("fx_base")
+        rt._CACHE.clear()
+
+    check({"1": good["1"]}, "fx_base")  # missing post
+    miss = {"1": {f: v for f, v in good["1"].items() if f != "11"}, "2": good["2"]}
+    check(miss, "fx_base.*no score")  # missing candidate
+    swapped = {"1": dict(zip(good["1"], reversed(list(good["1"].values())))), "2": good["2"]}
+    check(swapped, "fx_base.*order")  # saved order contradicts the scores
+    extra = {**good, "3": {"1": 1.0}}
+    check(extra, "fx_base")  # post set differs from predictions
 
 
 def test_temporal_runner_refuses_test_split():

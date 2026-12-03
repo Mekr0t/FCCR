@@ -201,17 +201,16 @@ def rank_scores(run, k=SCORE_K):
 
 
 def check_baseline_consistency(preds, scores, name="base run"):
-    """Raise ValueError unless `scores` (RRF recomputed from the current inputs) reproduce the saved ranking `preds`.
+    """Raise ValueError unless `scores` (the saved fused scores) agree with the saved ranking `preds`.
 
-    For every post the saved list must be non-increasing in the recomputed score (ties are
-    resolved by fusion's own best-rank / id rule, which this score-only check does not recompute;
-    `check_baseline_exact` closes that gap), contain only
-    scored candidates, and be a top-prefix: no unlisted candidate may score above the last saved
-    one. A changed input artifact breaks at least one of these, so a metric change cannot be
-    misattributed to the temporal feature.
+    For every post the saved list must be non-increasing in the saved score, contain only scored
+    candidates, and be a top-prefix: no unlisted candidate may score above the last saved one.
+    Ties are not checked against fusion's best-rank / id rule; this is harmless because the scores
+    come from the same fusion run (`results/<run>/scores.json`) and `rescore` keeps the base order
+    on ties. A scores file that does not belong to the saved ranking breaks at least one of these.
     """
     if {str(p) for p in preds} != set(scores):
-        raise ValueError(f"{name}: saved ranking and recomputed scores cover different posts")
+        raise ValueError(f"{name}: saved ranking and saved scores cover different posts")
     for p, fcs in preds.items():
         sc = scores[str(p)]
         fcs = [int(f) for f in fcs]

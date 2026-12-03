@@ -231,3 +231,32 @@ def test_run_one_rejects_rank_100_out_of_pool_input(monkeypatch):
     with pytest.raises(ValueError, match=r"input run bad_run.*outside the pool"):
         run_fusion.run_one(cfg)
     assert not os.path.exists(os.path.join(ROOT, "results", "tmp_should_not_exist"))
+
+
+def test_run_one_writes_scores_json_aligned_with_predictions(monkeypatch, tmp_path):
+    import run_fusion
+    from src.temporal import rrf_scores
+
+    ids = list(range(1000, 1100))
+    run_a = {"1": ids, "2": ids[::-1]}
+    run_b = {"1": ids[1:] + ids[:1], "2": ids}
+    by_name = {"a": run_a, "b": run_b}
+    monkeypatch.setattr(run_fusion, "resolve", lambda p: str(tmp_path / p))
+    (tmp_path / "results").mkdir()
+    monkeypatch.setattr(run_fusion, "eval_units", lambda *a, **k: _deep_units())
+    monkeypatch.setattr(run_fusion, "load_reference", lambda *a, **k: {"1": [1000], "2": [1000]})
+    monkeypatch.setattr(run_fusion, "load_inputs", lambda cfg: (
+        [by_name[i["run"]] for i in cfg["inputs"]], [float(i["weight"]) for i in cfg["inputs"]]))
+    cfg = {"run_name": "fx_scores", "data_dir": "x", "track": "monolingual", "eval_split": "dev",
+           "inputs": [{"run": "a", "weight": 1.0}, {"run": "b", "weight": 0.5}], "rrf_k": 60, "top_n": 100}
+    run_fusion.run_one(cfg)
+    out = tmp_path / "results" / "fx_scores"
+    preds = json.loads((out / "predictions.json").read_text())
+    scores = json.loads((out / "scores.json").read_text())
+    full = rrf_scores([run_a, run_b], [1.0, 0.5], 60)
+    assert set(scores) == set(preds)
+    for p, fcs in preds.items():
+        assert [int(f) for f in scores[p]] == fcs  # same candidates, same saved order
+        assert all(scores[p][str(f)] == full[p][f] for f in fcs)  # full precision survives the JSON round trip
+        vals = list(scores[p].values())
+        assert all(a >= b for a, b in zip(vals, vals[1:]))
