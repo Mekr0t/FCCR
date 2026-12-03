@@ -20,7 +20,18 @@ Ids only. This directory never contains dataset text.
 .venv\Scripts\python.exe scripts\sample_failures.py
 ```
 
-Options: `--mono-run`, `--cross-run` (defaults above). Needs `data/raw/` and the predictions of both runs under `results/<run>/predictions.json` (gitignored). Seeds: `20261127:sample:<stratum>` for sampling, `20261127:order` for the annotator order. The output is deterministic.
+Options: `--mono-run`, `--cross-run` (defaults above). Needs (all gitignored, local only):
+
+- `data/raw/` (official release);
+- the predictions of both runs: `results/<run>/predictions.json`;
+- the S2-4 token-count cache `cache/intfloat--multilingual-e5-large/train_dev_sets/both_posts/ids.npy` and `ntok.npy` (post ids and their token counts, same order). Every sampled post must be in it, otherwise the script stops. The cache is filled by the mE5 `both` dev runs:
+  ```
+  .venv\Scripts\python.exe scripts\run_dense.py --config configs\dense_mono_dev_both.yaml
+  .venv\Scripts\python.exe scripts\run_dense.py --config configs\dense_cross_dev_both.yaml
+  ```
+  (these also write `results/<run>/` and a `results/results.md` row; skip them if the cache already exists).
+
+Seeds: `20261127:sample:<stratum>` for sampling, `20261127:order` for the annotator order. The output is deterministic.
 
 ## Local-only annotator files (contain dataset text)
 
