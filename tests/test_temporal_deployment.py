@@ -7,7 +7,16 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
-from temporal_deployment import filter_after_post, gold_after_share, gold_survivors, main, s_at_k  # noqa: E402
+import temporal_deployment  # noqa: E402
+from temporal_deployment import (  # noqa: E402
+    evaluate_system,
+    filter_after_post,
+    gold_after_share,
+    gold_survivors,
+    main,
+    require_same_posts,
+    s_at_k,
+)
 
 DAY = 86400.0
 T0 = 1_600_000_000.0
@@ -56,3 +65,36 @@ def test_script_refuses_test(args):
     with pytest.raises(SystemExit) as e:
         main(args)
     assert "dev split only" in str(e.value)
+
+
+def test_require_same_posts_passes_when_ids_equal():
+    require_same_posts({"1": [10], "2": [13]}, {"1": {10}, "2": {99}}, "run")
+    require_same_posts({1: [10]}, {"1": {10}}, "run")  # int keys are compared as str
+
+
+def test_require_same_posts_raises_on_missing_post():
+    with pytest.raises(ValueError, match=r"run: .*1 missing \(first: \['2'\]\), 0 extra"):
+        require_same_posts({"1": [10]}, {"1": {10}, "2": {99}}, "run")
+
+
+def test_require_same_posts_raises_on_extra_post():
+    with pytest.raises(ValueError, match=r"1 extra \(first: \['3'\]\)"):
+        require_same_posts({"1": [10], "3": [13]}, {"1": {10}}, "run")
+
+
+def test_evaluate_system_rejects_run_missing_a_post(monkeypatch):
+    # Reviewer's case: post "2" is a miss (its gold 99 is never retrieved). Dropping it from the
+    # predictions leaves the headline S@10/MRR unchanged, but S@10 on answerable posts (built from
+    # the prediction ids) goes 0.5 -> 1.0. The ID check must stop this before any metric is computed.
+    preds_full_missing = {"1": [10]}  # post "2" absent
+    metrics = {"headline_s_at_10": 0.5, "headline_mrr_at_10": 0.5}
+    files = {"predictions.json": preds_full_missing, "metrics.json": metrics}
+    monkeypatch.setattr(temporal_deployment, "_read_json", lambda path: files[os.path.basename(path)])
+    ctx = {
+        "gold": {"1": {10}, "2": {99}},
+        "post_langs": {1: "eng", 2: "eng"},
+        "post_time": POST_TIME,
+        "fc_time": FC_TIME,
+    }
+    with pytest.raises(ValueError, match=r"missing \(first: \['2'\]\)"):
+        temporal_deployment.evaluate_system("sys", "run_x", "monolingual", ctx)

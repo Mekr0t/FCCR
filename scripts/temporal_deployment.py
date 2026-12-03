@@ -11,6 +11,7 @@ saved top-100 prediction lists of results/<run>/ are scored twice:
   timestamp (dt < 0) is removed; the order of the survivors is kept. A candidate or post with no
   valid timestamp is KEPT (we cannot tell). Gold is unchanged.
 
+Before scoring, the run's prediction post ids must equal the dev reference ids (else ValueError).
 Approximation: the filter is applied to the existing top-100 lists, not to a retrieval over a
 filtered pool; nothing beyond rank 100 is backfilled (posts left with < 10 candidates are counted).
 The LLR prior is not refitted. Only the dev split is supported (no test flag exists).
@@ -83,9 +84,25 @@ def s_at_k(preds, gold, posts, k=K):
     return sum(1 for p in posts if set(preds[p][:k]) & {int(x) for x in gold[p]}) / len(posts)
 
 
+def require_same_posts(preds, gold, run):
+    """Raise ValueError unless the prediction post ids equal the reference post ids (both str keys).
+
+    Without this, a missing post that was already a miss leaves headline S@10/MRR unchanged, while
+    subset metrics built from the prediction ids silently change.
+    """
+    preds_ids, gold_ids = {str(p) for p in preds}, {str(p) for p in gold}
+    if preds_ids == gold_ids:
+        return
+    missing, extra = sorted(gold_ids - preds_ids), sorted(preds_ids - gold_ids)
+    raise ValueError(
+        f"{run}: prediction post ids differ from the dev reference: {len(missing)} missing "
+        f"(first: {missing[:5]}), {len(extra)} extra (first: {extra[:5]}); regenerate the run's predictions")
+
+
 def evaluate_system(name, run, track, ctx):
     gold, post_langs, post_time, fc_time = ctx["gold"], ctx["post_langs"], ctx["post_time"], ctx["fc_time"]
     preds = {str(p): [int(f) for f in v] for p, v in _read_json(os.path.join("results", run, "predictions.json")).items()}
+    require_same_posts(preds, gold, run)
     rec = _read_json(os.path.join("results", run, "metrics.json"))
     s0, m0, _ = _scores(preds, gold, post_langs, track, K)
     assert abs(s0 - rec["headline_s_at_10"]) < 1e-12 and abs(m0 - rec["headline_mrr_at_10"]) < 1e-12, \
