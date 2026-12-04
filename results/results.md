@@ -197,3 +197,39 @@
 | rerank_mono_dev_eng_n20_interp_a0.3 | bge-reranker-v2-m3 | eng | per-language | dev | monolingual | 0.8859 | 0.6663 | 0.8859 |
 | rerank_mono_dev_eng_n20_interp_a0.5 | bge-reranker-v2-m3 | eng | per-language | dev | monolingual | 0.8821 | 0.6426 | 0.8821 |
 | rerank_mono_dev_eng_n20_interp_a0.7 | bge-reranker-v2-m3 | eng | per-language | dev | monolingual | 0.8818 | 0.6272 | 0.8818 |
+| rrf_mono_dev_C_k10_wb0.3 | RRF(bm25+bm25eng+mE5 chunkmax) | bm25both+bm25eng+e5chunkmax | per-language | dev | monolingual | 0.8846 | 0.6692 | 0.8846 |
+| rrf_mono_dev_C_k10_wb0.5 | RRF(bm25+bm25eng+mE5 chunkmax) | bm25both+bm25eng+e5chunkmax | per-language | dev | monolingual | 0.8745 | 0.6626 | 0.8745 |
+| rrf_mono_dev_C_k10_wb1.0 | RRF(bm25+bm25eng+mE5 chunkmax) | bm25both+bm25eng+e5chunkmax | per-language | dev | monolingual | 0.8499 | 0.6381 | 0.8499 |
+| rrf_mono_dev_C_k30_wb0.3 | RRF(bm25+bm25eng+mE5 chunkmax) | bm25both+bm25eng+e5chunkmax | per-language | dev | monolingual | 0.8816 | 0.6655 | 0.8816 |
+| rrf_mono_dev_C_k30_wb0.5 | RRF(bm25+bm25eng+mE5 chunkmax) | bm25both+bm25eng+e5chunkmax | per-language | dev | monolingual | 0.8743 | 0.6569 | 0.8743 |
+| rrf_mono_dev_C_k30_wb1.0 | RRF(bm25+bm25eng+mE5 chunkmax) | bm25both+bm25eng+e5chunkmax | per-language | dev | monolingual | 0.8446 | 0.6414 | 0.8446 |
+| rrf_mono_dev_C_k60_wb0.3 | RRF(bm25+bm25eng+mE5 chunkmax) | bm25both+bm25eng+e5chunkmax | per-language | dev | monolingual | 0.8790 | 0.6633 | 0.8790 |
+| rrf_mono_dev_C_k60_wb0.5 | RRF(bm25+bm25eng+mE5 chunkmax) | bm25both+bm25eng+e5chunkmax | per-language | dev | monolingual | 0.8720 | 0.6552 | 0.8720 |
+| rrf_mono_dev_C_k60_wb1.0 | RRF(bm25+bm25eng+mE5 chunkmax) | bm25both+bm25eng+e5chunkmax | per-language | dev | monolingual | 0.8466 | 0.6420 | 0.8466 |
+| rrf_mono_dev_D_k10_wb0.3 | RRF(bm25+bm25eng+mE5 orig+eng+both) | bm25both+bm25eng+e5origengboth | per-language | dev | monolingual | 0.8875 | 0.6620 | 0.8875 |
+| rrf_mono_dev_D_k10_wb0.5 | RRF(bm25+bm25eng+mE5 orig+eng+both) | bm25both+bm25eng+e5origengboth | per-language | dev | monolingual | 0.8796 | 0.6588 | 0.8796 |
+| rrf_mono_dev_D_k10_wb1.0 | RRF(bm25+bm25eng+mE5 orig+eng+both) | bm25both+bm25eng+e5origengboth | per-language | dev | monolingual | 0.8503 | 0.6354 | 0.8503 |
+| rrf_mono_dev_D_k30_wb0.3 | RRF(bm25+bm25eng+mE5 orig+eng+both) | bm25both+bm25eng+e5origengboth | per-language | dev | monolingual | 0.8846 | 0.6618 | 0.8846 |
+| rrf_mono_dev_D_k30_wb0.5 | RRF(bm25+bm25eng+mE5 orig+eng+both) | bm25both+bm25eng+e5origengboth | per-language | dev | monolingual | 0.8807 | 0.6561 | 0.8807 |
+| rrf_mono_dev_D_k30_wb1.0 | RRF(bm25+bm25eng+mE5 orig+eng+both) | bm25both+bm25eng+e5origengboth | per-language | dev | monolingual | 0.8444 | 0.6407 | 0.8444 |
+| rrf_mono_dev_D_k60_wb0.3 | RRF(bm25+bm25eng+mE5 orig+eng+both) | bm25both+bm25eng+e5origengboth | per-language | dev | monolingual | 0.8826 | 0.6591 | 0.8826 |
+| rrf_mono_dev_D_k60_wb0.5 | RRF(bm25+bm25eng+mE5 orig+eng+both) | bm25both+bm25eng+e5origengboth | per-language | dev | monolingual | 0.8741 | 0.6541 | 0.8741 |
+| rrf_mono_dev_D_k60_wb1.0 | RRF(bm25+bm25eng+mE5 orig+eng+both) | bm25both+bm25eng+e5origengboth | per-language | dev | monolingual | 0.8484 | 0.6444 | 0.8484 |
+| rrf_mono_dev_E_k10_wb0.3 | RRF(bm25+bm25eng+2x mE5) | bm25both+bm25eng+e5chunkmax+e5origengboth | per-language | dev | monolingual | 0.8821 | 0.6690 | 0.8821 |
+| rrf_mono_dev_E_k10_wb0.5 | RRF(bm25+bm25eng+2x mE5) | bm25both+bm25eng+e5chunkmax+e5origengboth | per-language | dev | monolingual | 0.8864 | 0.6716 | 0.8864 |
+| rrf_mono_dev_E_k10_wb1.0 | RRF(bm25+bm25eng+2x mE5) | bm25both+bm25eng+e5chunkmax+e5origengboth | per-language | dev | monolingual | 0.8797 | 0.6622 | 0.8797 |
+| rrf_mono_dev_E_k30_wb0.3 | RRF(bm25+bm25eng+2x mE5) | bm25both+bm25eng+e5chunkmax+e5origengboth | per-language | dev | monolingual | 0.8802 | 0.6678 | 0.8802 |
+| rrf_mono_dev_E_k30_wb0.5 | RRF(bm25+bm25eng+2x mE5) | bm25both+bm25eng+e5chunkmax+e5origengboth | per-language | dev | monolingual | 0.8839 | 0.6692 | 0.8839 |
+| rrf_mono_dev_E_k30_wb1.0 | RRF(bm25+bm25eng+2x mE5) | bm25both+bm25eng+e5chunkmax+e5origengboth | per-language | dev | monolingual | 0.8807 | 0.6596 | 0.8807 |
+| rrf_mono_dev_E_k60_wb0.3 | RRF(bm25+bm25eng+2x mE5) | bm25both+bm25eng+e5chunkmax+e5origengboth | per-language | dev | monolingual | 0.8819 | 0.6660 | 0.8819 |
+| rrf_mono_dev_E_k60_wb0.5 | RRF(bm25+bm25eng+2x mE5) | bm25both+bm25eng+e5chunkmax+e5origengboth | per-language | dev | monolingual | 0.8860 | 0.6651 | 0.8860 |
+| rrf_mono_dev_E_k60_wb1.0 | RRF(bm25+bm25eng+2x mE5) | bm25both+bm25eng+e5chunkmax+e5origengboth | per-language | dev | monolingual | 0.8731 | 0.6570 | 0.8731 |
+| rrf_cross_dev_C_k10_wb0.3 | RRF(bm25+bm25both+mE5 orig+eng) | bm25eng+bm25both+e5origengmean | all | dev | crosslingual | 0.6757 | 0.4278 | - |
+| rrf_cross_dev_C_k10_wb0.5 | RRF(bm25+bm25both+mE5 orig+eng) | bm25eng+bm25both+e5origengmean | all | dev | crosslingual | 0.6793 | 0.4305 | - |
+| rrf_cross_dev_C_k10_wb1.0 | RRF(bm25+bm25both+mE5 orig+eng) | bm25eng+bm25both+e5origengmean | all | dev | crosslingual | 0.6449 | 0.3921 | - |
+| rrf_cross_dev_C_k30_wb0.3 | RRF(bm25+bm25both+mE5 orig+eng) | bm25eng+bm25both+e5origengmean | all | dev | crosslingual | 0.6830 | 0.4427 | - |
+| rrf_cross_dev_C_k30_wb0.5 | RRF(bm25+bm25both+mE5 orig+eng) | bm25eng+bm25both+e5origengmean | all | dev | crosslingual | 0.6866 | 0.4355 | - |
+| rrf_cross_dev_C_k30_wb1.0 | RRF(bm25+bm25both+mE5 orig+eng) | bm25eng+bm25both+e5origengmean | all | dev | crosslingual | 0.6268 | 0.4017 | - |
+| rrf_cross_dev_C_k60_wb0.3 | RRF(bm25+bm25both+mE5 orig+eng) | bm25eng+bm25both+e5origengmean | all | dev | crosslingual | 0.6884 | 0.4424 | - |
+| rrf_cross_dev_C_k60_wb0.5 | RRF(bm25+bm25both+mE5 orig+eng) | bm25eng+bm25both+e5origengmean | all | dev | crosslingual | 0.6830 | 0.4349 | - |
+| rrf_cross_dev_C_k60_wb1.0 | RRF(bm25+bm25both+mE5 orig+eng) | bm25eng+bm25both+e5origengmean | all | dev | crosslingual | 0.6322 | 0.4092 | - |
