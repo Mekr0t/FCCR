@@ -1,0 +1,26 @@
+# S2-5: best LLR lambda of the fusion grid (configs/sweeps/temporal_dev.yaml) applied to single dense runs.
+name_prefix: temporal
+base:
+  data_dir: data/raw/semeval2025_task7_data/train_dev_sets
+  eval_split: dev
+  k: 10
+  top_n: 100
+groups:
+  - track: monolingual
+    tok: mono
+    short: dense
+    base_run: dense_mono_dev_both
+    text_variant: e5both
+    model_label: "mE5 + temporal"
+    lams: [0, 0.1]
+    features: [llr]
+    taus: []
+  - track: crosslingual
+    tok: cross
+    short: dense
+    base_run: dense_cross_dev_eng
+    text_variant: e5eng
+    model_label: "mE5 + temporal"
+    lams: [0, 0.3]
+    features: [llr]
+    taus: []

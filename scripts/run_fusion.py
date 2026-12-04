@@ -16,7 +16,9 @@ grid point to configs/<run_name>.yaml and, unless --write-configs, runs each of 
 
 eval_split test is refused unless --allow-test is passed (test runs are only for the final frozen
 configuration). Outputs: results/<run_name>/metrics.json (also candidate recall S@20/50/100),
-predictions.json (top_n, gitignored) and one row in results/results.md.
+predictions.json (top_n, gitignored), scores.json (gitignored: the fused RRF score of every saved
+candidate, {post_id: {fc_id: score}}, so a later re-scoring uses exactly the scores that produced
+the saved order even if an input run is regenerated) and one row in results/results.md.
 """
 
 import argparse
@@ -36,6 +38,7 @@ from src.checks import assert_predictions_in_pool  # noqa: E402
 from src.data import eval_units, gold_map, load_dataset, load_reference, post_language  # noqa: E402
 from src.evaluate import evaluate, official_score, save_predictions  # noqa: E402
 from src.retrieval.fusion import rrf_fuse  # noqa: E402
+from src.temporal import rrf_scores  # noqa: E402
 
 RECALL_KS = (20, 50, 100)
 
@@ -68,6 +71,14 @@ def validate_inputs(input_names, runs, units, ref_posts):
             assert_predictions_in_pool(r, units)
         except ValueError as e:
             raise ValueError(f"input run {name}: {e}") from None
+
+
+def save_fused_scores(path, preds, runs, weights, k):
+    """Write {post_id: {fc_id: fused score}} for exactly the candidates in `preds` (saved order), full precision."""
+    allsc = rrf_scores(runs, weights, k)
+    out = {str(p): {str(int(f)): allsc[str(p)][int(f)] for f in fcs} for p, fcs in preds.items()}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(out, f)
 
 
 def _scores(preds, gold, post_langs, track, k):
@@ -130,6 +141,7 @@ def run_one(cfg, allow_test=False):
     with open(os.path.join(out_dir, "metrics.json"), "w", encoding="utf-8") as f:
         json.dump(record, f, ensure_ascii=False, indent=2)
     save_predictions(preds, os.path.join(out_dir, "predictions.json"), k=top_n)
+    save_fused_scores(os.path.join(out_dir, "scores.json"), {p: v[:top_n] for p, v in preds.items()}, runs, weights, cfg["rrf_k"])
     update_results_table(resolve(os.path.join("results", "results.md")), run_name, variant, pool, split,
                          track, headline, mrr, macro, model=label)
     print(f"{run_name}: S@10={headline:.4f} MRR={mrr:.4f} "

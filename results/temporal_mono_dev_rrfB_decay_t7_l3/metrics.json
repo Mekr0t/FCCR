@@ -1,0 +1,90 @@
+{
+  "run_name": "temporal_mono_dev_rrfB_decay_t7_l3",
+  "model": "RRF B + temporal",
+  "model_id": "temporal-rescore",
+  "text_variant": "rrfB+decay7",
+  "pool": "per-language",
+  "split": "dev",
+  "track": "monolingual",
+  "base_run": "rrf_mono_dev_B_k10_wb0.3",
+  "feature": "decay",
+  "lam": 3.0,
+  "tau": 7.0,
+  "base_headline_s_at_10": 0.8833017807725349,
+  "base_headline_mrr_at_10": 0.6686644364423064,
+  "headline_s_at_10": 0.7362625321057287,
+  "headline_mrr_at_10": 0.3906629431305382,
+  "headline_note": "monolingual: mean over languages; crosslingual: micro over posts",
+  "candidate_recall": {
+    "s_at_20": 0.8454928646720198,
+    "s_at_50": 0.9411517563348248,
+    "s_at_100": 0.9507485458416003
+  },
+  "metrics": {
+    "k": 10,
+    "s_at_k": 0.7720782654680064,
+    "mrr": 0.4015904493297407,
+    "n_posts": 1891,
+    "per_language": {
+      "ara": {
+        "s_at_k": 0.358974358974359,
+        "mrr": 0.2702991452991453,
+        "n": 78
+      },
+      "deu": {
+        "s_at_k": 0.8192771084337349,
+        "mrr": 0.5197552113214764,
+        "n": 83
+      },
+      "eng": {
+        "s_at_k": 0.7573221757322176,
+        "mrr": 0.3452331141661686,
+        "n": 478
+      },
+      "fra": {
+        "s_at_k": 0.851063829787234,
+        "mrr": 0.4796901384667342,
+        "n": 188
+      },
+      "msa": {
+        "s_at_k": 0.7619047619047619,
+        "mrr": 0.2642630385487528,
+        "n": 105
+      },
+      "por": {
+        "s_at_k": 0.7715231788079471,
+        "mrr": 0.4358325449385052,
+        "n": 302
+      },
+      "spa": {
+        "s_at_k": 0.808130081300813,
+        "mrr": 0.43033617240934313,
+        "n": 615
+      },
+      "tha": {
+        "s_at_k": 0.7619047619047619,
+        "mrr": 0.3798941798941799,
+        "n": 42
+      }
+    },
+    "macro_avg_s_at_k": 0.7362625321057287,
+    "macro_mrr": 0.3906629431305382
+  },
+  "timing": {
+    "rescore_s": 0.18024539947509766
+  },
+  "config": {
+    "run_name": "temporal_mono_dev_rrfB_decay_t7_l3",
+    "data_dir": "data/raw/semeval2025_task7_data/train_dev_sets",
+    "eval_split": "dev",
+    "k": 10,
+    "top_n": 100,
+    "track": "monolingual",
+    "base_run": "rrf_mono_dev_B_k10_wb0.3",
+    "model_label": "RRF B + temporal",
+    "text_variant": "rrfB+decay7",
+    "feature": "decay",
+    "lam": 3.0,
+    "tau": 7.0
+  }
+}
