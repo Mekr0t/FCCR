@@ -67,3 +67,5 @@ Run once each, in this order, with `--allow-test`, after the team has agreed on 
    (0.8862 / 0.7250), `dense_cross_test_eng` (0.6813 / 0.4166).
 
 No other configuration is run on test. Any change to this list needs a dated note here first.
+
+**2026-12-04 decision:** The S2-12 deployment-style filter stays dev-only and is used in the report to qualify the retrospective results. The test split is reserved for the retrospective runs listed above.
