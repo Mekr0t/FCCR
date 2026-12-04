@@ -1,0 +1,68 @@
+{
+  "run_name": "rerank_cross_dev_eng_n50_interp_a0.5",
+  "model": "bge-reranker-v2-m3",
+  "model_id": "BAAI/bge-reranker-v2-m3",
+  "text_variant": "eng",
+  "pool": "all",
+  "split": "dev",
+  "track": "crosslingual",
+  "candidates": "rrf_cross_dev_B_k30_wb0.5",
+  "rerank_n": 50,
+  "params": {
+    "method": "interp",
+    "alpha": 0.5
+  },
+  "headline_s_at_10": 0.6557971014492754,
+  "headline_mrr_at_10": 0.3744529273061882,
+  "headline_note": "monolingual: mean over languages; crosslingual: micro over posts",
+  "candidates_s_at_10": 0.6503623188405797,
+  "candidates_mrr_at_10": 0.40504586496434325,
+  "candidate_recall": {
+    "s_at_20": 0.6956521739130435,
+    "s_at_50": 0.7590579710144928,
+    "s_at_100": 0.7898550724637681
+  },
+  "metrics": {
+    "k": 10,
+    "s_at_k": 0.6557971014492754,
+    "mrr": 0.3744529273061882,
+    "n_posts": 552,
+    "per_language": {
+      "cross": {
+        "s_at_k": 0.6557971014492754,
+        "mrr": 0.3744529273061882,
+        "n": 552
+      }
+    },
+    "macro_avg_s_at_k": 0.6557971014492754,
+    "macro_mrr": 0.3744529273061882
+  },
+  "scoring": {
+    "n": 27600,
+    "n_cached": 27600,
+    "n_scored": 0,
+    "score_s": 0.0,
+    "s_per_scored_pair": null,
+    "device": "cuda"
+  },
+  "timing": {
+    "rerank_s": 0.02061772346496582
+  },
+  "config": {
+    "run_name": "rerank_cross_dev_eng_n50_interp_a0.5",
+    "data_dir": "data/raw/semeval2025_task7_data/train_dev_sets",
+    "track": "crosslingual",
+    "eval_split": "dev",
+    "candidates": "rrf_cross_dev_B_k30_wb0.5",
+    "model": "BAAI/bge-reranker-v2-m3",
+    "model_label": "bge-reranker-v2-m3",
+    "max_length": 512,
+    "batch_size": 16,
+    "k": 10,
+    "top_n": 100,
+    "text_variant": "eng",
+    "rerank_n": 50,
+    "method": "interp",
+    "alpha": 0.5
+  }
+}
