@@ -1,0 +1,12 @@
+run_name: temporal_cross_dev_rrfB_decay_t7_l0.1
+data_dir: data/raw/semeval2025_task7_data/train_dev_sets
+eval_split: dev
+k: 10
+top_n: 100
+track: crosslingual
+base_run: rrf_cross_dev_B_k30_wb0.5
+model_label: RRF B + temporal
+text_variant: rrfB+decay7
+feature: decay
+lam: 0.1
+tau: 7.0

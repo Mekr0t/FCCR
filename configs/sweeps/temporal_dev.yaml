@@ -1,0 +1,27 @@
+# Dev grid for S2-5 (temporal signal). Expanded by scripts/run_temporal.py --sweep into configs/temporal_{mono,cross}_dev_*.yaml.
+# lam scale: base scores are divided by the post's top-1 base score (range (0, 1]); the grid spans 0.003-3.
+name_prefix: temporal
+base:
+  data_dir: data/raw/semeval2025_task7_data/train_dev_sets
+  eval_split: dev
+  k: 10
+  top_n: 100
+groups:
+  - track: monolingual
+    tok: mono
+    short: rrfB
+    base_run: rrf_mono_dev_B_k10_wb0.3
+    text_variant: rrfB
+    model_label: "RRF B + temporal"
+    lams: [0, 0.003, 0.01, 0.03, 0.1, 0.3, 1, 3]
+    features: [llr, decay]
+    taus: [7, 30, 90, 365]
+  - track: crosslingual
+    tok: cross
+    short: rrfB
+    base_run: rrf_cross_dev_B_k30_wb0.5
+    text_variant: rrfB
+    model_label: "RRF B + temporal"
+    lams: [0, 0.003, 0.01, 0.03, 0.1, 0.3, 1, 3]
+    features: [llr, decay]
+    taus: [7, 30, 90, 365]
