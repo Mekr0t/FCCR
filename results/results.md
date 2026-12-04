@@ -233,3 +233,19 @@
 | rrf_cross_dev_C_k60_wb0.3 | RRF(bm25+bm25both+mE5 orig+eng) | bm25eng+bm25both+e5origengmean | all | dev | crosslingual | 0.6884 | 0.4424 | - |
 | rrf_cross_dev_C_k60_wb0.5 | RRF(bm25+bm25both+mE5 orig+eng) | bm25eng+bm25both+e5origengmean | all | dev | crosslingual | 0.6830 | 0.4349 | - |
 | rrf_cross_dev_C_k60_wb1.0 | RRF(bm25+bm25both+mE5 orig+eng) | bm25eng+bm25both+e5origengmean | all | dev | crosslingual | 0.6322 | 0.4092 | - |
+| temporal_mono_dev_rrfD_l0 | RRF D + temporal | rrfD+none | per-language | dev | monolingual | 0.8875 | 0.6620 | 0.8875 |
+| temporal_mono_dev_rrfD_llr_l0.003 | RRF D + temporal | rrfD+llr | per-language | dev | monolingual | 0.8875 | 0.6656 | 0.8875 |
+| temporal_mono_dev_rrfD_llr_l0.01 | RRF D + temporal | rrfD+llr | per-language | dev | monolingual | 0.8894 | 0.6730 | 0.8894 |
+| temporal_mono_dev_rrfD_llr_l0.03 | RRF D + temporal | rrfD+llr | per-language | dev | monolingual | 0.8948 | 0.6880 | 0.8948 |
+| temporal_mono_dev_rrfD_llr_l0.1 | RRF D + temporal | rrfD+llr | per-language | dev | monolingual | 0.9177 | 0.7190 | 0.9177 |
+| temporal_mono_dev_rrfD_llr_l0.3 | RRF D + temporal | rrfD+llr | per-language | dev | monolingual | 0.9169 | 0.6647 | 0.9169 |
+| temporal_mono_dev_rrfD_llr_l1 | RRF D + temporal | rrfD+llr | per-language | dev | monolingual | 0.8166 | 0.5648 | 0.8166 |
+| temporal_mono_dev_rrfD_llr_l3 | RRF D + temporal | rrfD+llr | per-language | dev | monolingual | 0.7444 | 0.5209 | 0.7444 |
+| temporal_cross_dev_rrfC_l0 | RRF C + temporal | rrfC+none | all | dev | crosslingual | 0.6884 | 0.4424 | - |
+| temporal_cross_dev_rrfC_llr_l0.003 | RRF C + temporal | rrfC+llr | all | dev | crosslingual | 0.6884 | 0.4488 | - |
+| temporal_cross_dev_rrfC_llr_l0.01 | RRF C + temporal | rrfC+llr | all | dev | crosslingual | 0.6902 | 0.4566 | - |
+| temporal_cross_dev_rrfC_llr_l0.03 | RRF C + temporal | rrfC+llr | all | dev | crosslingual | 0.7101 | 0.4878 | - |
+| temporal_cross_dev_rrfC_llr_l0.1 | RRF C + temporal | rrfC+llr | all | dev | crosslingual | 0.7373 | 0.5115 | - |
+| temporal_cross_dev_rrfC_llr_l0.3 | RRF C + temporal | rrfC+llr | all | dev | crosslingual | 0.7355 | 0.4711 | - |
+| temporal_cross_dev_rrfC_llr_l1 | RRF C + temporal | rrfC+llr | all | dev | crosslingual | 0.6486 | 0.4158 | - |
+| temporal_cross_dev_rrfC_llr_l3 | RRF C + temporal | rrfC+llr | all | dev | crosslingual | 0.6286 | 0.3821 | - |
