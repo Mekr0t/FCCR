@@ -1,0 +1,11 @@
+run_name: temporal_mono_dev_dense_llr_l0.1
+data_dir: data/raw/semeval2025_task7_data/train_dev_sets
+eval_split: dev
+k: 10
+top_n: 100
+track: monolingual
+base_run: dense_mono_dev_both
+model_label: mE5 + temporal
+text_variant: e5both+llr
+feature: llr
+lam: 0.1

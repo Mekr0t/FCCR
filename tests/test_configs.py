@@ -8,6 +8,7 @@ the runner does not read is reported as unknown instead of silently ignored.
 import ast
 import glob
 import os
+import sys
 
 import pytest
 import yaml
@@ -40,11 +41,29 @@ def _cfg_keys_read(runner_path):
 
 BM25_KEYS = _cfg_keys_read(os.path.join(ROOT, "scripts", "run_bm25.py"))
 DENSE_KEYS = _cfg_keys_read(os.path.join(ROOT, "scripts", "run_dense.py"))
+FUSION_KEYS = _cfg_keys_read(os.path.join(ROOT, "scripts", "run_fusion.py"))
+TEMPORAL_KEYS = _cfg_keys_read(os.path.join(ROOT, "scripts", "run_temporal.py"))
+TEMPORAL_REQUIRED = ["run_name", "data_dir", "track", "eval_split", "k", "top_n", "text_variant", "model_label",
+                     "base_run", "feature", "lam"]
+FUSION_REQUIRED = ["run_name", "data_dir", "inputs", "rrf_k", "k", "top_n", "text_variant", "model_label"]
+# run_dense_combo.py reuses run_dense.embed_all (which reads the dense keys) and adds `combo` & co.
+COMBO_KEYS = DENSE_KEYS | _cfg_keys_read(os.path.join(ROOT, "scripts", "run_dense_combo.py"))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+sys.path.insert(0, ROOT)
+from run_dense_combo import COMBOS  # noqa: E402
 
 
 def _load(path):
     with open(path, encoding="utf-8") as f:
         return yaml.safe_load(f)
+
+
+def _is_fusion(name, cfg):
+    return name.startswith("rrf_") or "inputs" in cfg
+
+
+def _is_temporal(name, cfg):
+    return name.startswith("temporal_") or "base_run" in cfg
 
 
 def _is_dense(name, cfg):
@@ -80,14 +99,21 @@ def test_run_name_equals_filename_stem(config):
 
 
 def test_common_required_keys(config):
-    fname, _, cfg = config
+    fname, stem, cfg = config
+    if _is_fusion(stem, cfg) or _is_temporal(stem, cfg):
+        pytest.skip("fusion/temporal config, see test_fusion_config / test_temporal_config")
     missing = [k for k in COMMON_REQUIRED if k not in cfg]
     assert not missing, f"{fname}: missing required keys {missing}"
 
 
 def test_text_variant_and_k_top_n(config):
-    fname, _, cfg = config
-    assert cfg.get("text_variant") in {"orig", "eng", "both"}, f"{fname}: text_variant {cfg.get('text_variant')!r}"
+    fname, stem, cfg = config
+    if "combo" in cfg:  # score-combination / chunking runs label the variant by their combo
+        assert cfg["combo"] in COMBOS, f"{fname}: unknown combo {cfg['combo']!r}"
+        assert cfg.get("text_variant") == COMBOS[cfg["combo"]][0], (
+            f"{fname}: text_variant must be {COMBOS[cfg['combo']][0]!r} for combo {cfg['combo']!r}")
+    elif not (_is_fusion(stem, cfg) or _is_temporal(stem, cfg)):
+        assert cfg.get("text_variant") in {"orig", "eng", "both"}, f"{fname}: text_variant {cfg.get('text_variant')!r}"
     assert cfg.get("k") == 10, f"{fname}: k must be 10 (Success@10), got {cfg.get('k')!r}"
     assert isinstance(cfg.get("top_n"), int) and cfg["top_n"] >= cfg["k"], f"{fname}: top_n must be an int >= k"
 
@@ -145,18 +171,75 @@ def test_analyzer_keys_match_the_implementation(config):
         Analyzer.from_config({"stem": True, "bogus": True})
 
 
+def test_fusion_config(config):
+    fname, stem, cfg = config
+    if not _is_fusion(stem, cfg):
+        pytest.skip("not a fusion config")
+    assert stem.startswith("rrf_") and "inputs" in cfg, f"{fname}: fusion configs need an rrf_ name and inputs"
+    missing = [k for k in FUSION_REQUIRED if k not in cfg]
+    assert not missing, f"{fname}: fusion config missing {missing}"
+    unknown = sorted(set(cfg) - FUSION_KEYS)
+    assert not unknown, f"{fname}: keys not read by run_fusion.py: {unknown}"
+    assert cfg["k"] == 10 and isinstance(cfg["top_n"], int) and cfg["top_n"] >= 100, f"{fname}: k must be 10, top_n >= 100"
+    assert isinstance(cfg["rrf_k"], int) and cfg["rrf_k"] > 0, f"{fname}: rrf_k must be a positive int"
+    assert len(cfg["inputs"]) >= 2, f"{fname}: need at least two input runs"
+    names = {os.path.splitext(os.path.basename(p))[0] for p in CONFIG_FILES}
+    for inp in cfg["inputs"]:
+        assert set(inp) == {"run", "weight"} and inp["weight"] > 0, f"{fname}: bad input {inp}"
+        assert inp["run"] in names, f"{fname}: input run {inp['run']} has no config in configs/"
+        # inputs must come from the same track and split as the fusion run
+        if "track" in cfg:
+            tok = "mono" if cfg["track"] == "monolingual" else "cross"
+            assert f"_{tok}_" in inp["run"] and f"_{cfg['eval_split']}_" in inp["run"], f"{fname}: input {inp['run']} is from another track or split"
+
+
+def test_temporal_config(config):
+    fname, stem, cfg = config
+    if not _is_temporal(stem, cfg):
+        pytest.skip("not a temporal config")
+    assert stem.startswith("temporal_") and "base_run" in cfg, f"{fname}: temporal configs need a temporal_ name and base_run"
+    missing = [k for k in TEMPORAL_REQUIRED if k not in cfg]
+    assert not missing, f"{fname}: temporal config missing {missing}"
+    unknown = sorted(set(cfg) - TEMPORAL_KEYS)
+    assert not unknown, f"{fname}: keys not read by run_temporal.py: {unknown}"
+    assert cfg["k"] == 10 and isinstance(cfg["top_n"], int) and cfg["top_n"] >= 100, f"{fname}: k must be 10, top_n >= 100"
+    assert cfg["feature"] in {"llr", "decay"}, f"{fname}: feature {cfg['feature']!r}"
+    assert isinstance(cfg["lam"], (int, float)) and cfg["lam"] >= 0, f"{fname}: lam must be a number >= 0"
+    if cfg["feature"] == "decay":
+        assert isinstance(cfg.get("tau"), (int, float)) and cfg["tau"] > 0, f"{fname}: decay needs tau > 0"
+    else:
+        assert "tau" not in cfg, f"{fname}: tau only applies to the decay feature"
+    names = {os.path.splitext(os.path.basename(p))[0] for p in CONFIG_FILES}
+    assert cfg["base_run"] in names, f"{fname}: base_run {cfg['base_run']} has no config in configs/"
+    tok = "mono" if cfg["track"] == "monolingual" else "cross"
+    assert f"_{tok}_" in cfg["base_run"] and f"_{cfg['eval_split']}_" in cfg["base_run"], f"{fname}: base_run is from another track or split"
+
+
 def test_dense_or_bm25_keys(config):
     fname, stem, cfg = config
+    if _is_fusion(stem, cfg) or _is_temporal(stem, cfg):
+        pytest.skip("fusion/temporal config")
     dense = _is_dense(stem, cfg)
     if dense:
         assert "model" in cfg and stem.startswith("dense_"), f"{fname}: dense configs need model and a dense_ name"
         missing = [k for k in DENSE_REQUIRED if k not in cfg]
         assert not missing, f"{fname}: dense config missing {missing}"
-        allowed = DENSE_KEYS
+        allowed = COMBO_KEYS if "combo" in cfg else DENSE_KEYS
     else:
         assert not stem.startswith("dense_"), f"{fname}: dense_ name without a model key"
         allowed = BM25_KEYS
     unknown = sorted(set(cfg) - allowed)
     assert not unknown, (
-        f"{fname}: keys not read by {'run_dense.py' if dense else 'run_bm25.py'}: {unknown}"
+        f"{fname}: keys not read by {'run_dense.py/run_dense_combo.py' if dense else 'run_bm25.py'}: {unknown}"
     )
+
+
+def test_combo_configs_have_a_valid_combo(config):
+    fname, _, cfg = config
+    if "combo" not in cfg:
+        pytest.skip("not a combo config")
+    assert cfg["combo"] in COMBOS, f"{fname}: combo {cfg['combo']!r}"
+    assert cfg.get("eval_split", "dev") == "dev", f"{fname}: combo configs are dev-only until a frozen final run"
+    if cfg["combo"].startswith("both_chunk"):
+        assert cfg.get("chunk_size", 450) + 2 + 16 <= cfg.get("max_seq_length", 512), f"{fname}: chunks must fit max_seq_length"
+        assert 0 <= cfg.get("chunk_overlap", 50) < cfg.get("chunk_size", 450), f"{fname}: bad chunk_overlap"
