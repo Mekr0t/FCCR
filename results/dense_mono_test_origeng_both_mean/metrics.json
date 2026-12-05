@@ -1,0 +1,319 @@
+{
+  "run_name": "dense_mono_test_origeng_both_mean",
+  "model": "mE5-large",
+  "model_id": "intfloat/multilingual-e5-large",
+  "text_variant": "orig+eng+both",
+  "combo": "origeng_both_mean",
+  "pool": "per-language",
+  "pool_size": {
+    "ara": 21153,
+    "deu": 7485,
+    "eng": 145287,
+    "fra": 6316,
+    "msa": 686,
+    "pol": 8796,
+    "por": 32598,
+    "spa": 25440,
+    "tha": 583,
+    "tur": 12536
+  },
+  "split": "test",
+  "track": "monolingual",
+  "seed": 42,
+  "headline_s_at_10": 0.8968812973735236,
+  "headline_mrr_at_10": 0.7384159364184006,
+  "headline_note": "monolingual: mean over languages; crosslingual: micro over posts",
+  "metrics": {
+    "k": 10,
+    "s_at_k": 0.8833021515434986,
+    "mrr": 0.7084120302314876,
+    "n_posts": 4276,
+    "per_language": {
+      "ara": {
+        "s_at_k": 0.948,
+        "mrr": 0.7220650793650794,
+        "n": 500
+      },
+      "deu": {
+        "s_at_k": 0.89,
+        "mrr": 0.7279984126984127,
+        "n": 500
+      },
+      "eng": {
+        "s_at_k": 0.82,
+        "mrr": 0.5901142857142857,
+        "n": 500
+      },
+      "fra": {
+        "s_at_k": 0.928,
+        "mrr": 0.7775150793650794,
+        "n": 500
+      },
+      "msa": {
+        "s_at_k": 0.967741935483871,
+        "mrr": 0.9140809011776754,
+        "n": 93
+      },
+      "pol": {
+        "s_at_k": 0.854,
+        "mrr": 0.7478349206349206,
+        "n": 500
+      },
+      "por": {
+        "s_at_k": 0.814,
+        "mrr": 0.5711119047619048,
+        "n": 500
+      },
+      "spa": {
+        "s_at_k": 0.876,
+        "mrr": 0.6956936507936509,
+        "n": 500
+      },
+      "tha": {
+        "s_at_k": 0.9890710382513661,
+        "mrr": 0.9175990979269667,
+        "n": 183
+      },
+      "tur": {
+        "s_at_k": 0.882,
+        "mrr": 0.7201460317460318,
+        "n": 500
+      }
+    },
+    "macro_avg_s_at_k": 0.8968812973735236,
+    "macro_mrr": 0.7384159364184006
+  },
+  "truncation": {
+    "definition": "posts whose `both` text, prefixed with 'query: ' and including <s>/</s>, has more than max_seq_length tokens (same ntok as cache/<model>/<split>/both_posts/ntok.npy)",
+    "n_posts": 4276,
+    "n_affected": 478,
+    "frac_affected": 0.1117867165575304,
+    "per_language": {
+      "ara": {
+        "n": 500,
+        "n_affected": 20
+      },
+      "deu": {
+        "n": 500,
+        "n_affected": 101
+      },
+      "eng": {
+        "n": 500,
+        "n_affected": 30
+      },
+      "fra": {
+        "n": 500,
+        "n_affected": 73
+      },
+      "msa": {
+        "n": 93,
+        "n_affected": 22
+      },
+      "pol": {
+        "n": 500,
+        "n_affected": 68
+      },
+      "por": {
+        "n": 500,
+        "n_affected": 45
+      },
+      "spa": {
+        "n": 500,
+        "n_affected": 62
+      },
+      "tha": {
+        "n": 183,
+        "n_affected": 44
+      },
+      "tur": {
+        "n": 500,
+        "n_affected": 13
+      }
+    },
+    "subset_note": "subset metrics are micro over the posts of the subset (also for monolingual)",
+    "affected": {
+      "k": 10,
+      "s_at_k": 0.8891213389121339,
+      "mrr": 0.719798930729893,
+      "n_posts": 478,
+      "per_language": {
+        "ara": {
+          "s_at_k": 1.0,
+          "mrr": 0.85,
+          "n": 20
+        },
+        "deu": {
+          "s_at_k": 0.900990099009901,
+          "mrr": 0.7201870187018702,
+          "n": 101
+        },
+        "eng": {
+          "s_at_k": 0.6666666666666666,
+          "mrr": 0.45342592592592595,
+          "n": 30
+        },
+        "fra": {
+          "s_at_k": 0.9178082191780822,
+          "mrr": 0.7692106979778213,
+          "n": 73
+        },
+        "msa": {
+          "s_at_k": 0.9545454545454546,
+          "mrr": 0.8564935064935064,
+          "n": 22
+        },
+        "pol": {
+          "s_at_k": 0.8676470588235294,
+          "mrr": 0.6645366479925303,
+          "n": 68
+        },
+        "por": {
+          "s_at_k": 0.8222222222222222,
+          "mrr": 0.5646560846560846,
+          "n": 45
+        },
+        "spa": {
+          "s_at_k": 0.8548387096774194,
+          "mrr": 0.6828597030209934,
+          "n": 62
+        },
+        "tha": {
+          "s_at_k": 1.0,
+          "mrr": 0.9507575757575758,
+          "n": 44
+        },
+        "tur": {
+          "s_at_k": 1.0,
+          "mrr": 0.842948717948718,
+          "n": 13
+        }
+      },
+      "macro_avg_s_at_k": 0.8984718430123275,
+      "macro_mrr": 0.7355075878475026
+    },
+    "unaffected": {
+      "k": 10,
+      "s_at_k": 0.8825697735650342,
+      "mrr": 0.7069789237443266,
+      "n_posts": 3798,
+      "per_language": {
+        "ara": {
+          "s_at_k": 0.9458333333333333,
+          "mrr": 0.7167344576719576,
+          "n": 480
+        },
+        "deu": {
+          "s_at_k": 0.8872180451127819,
+          "mrr": 0.7299757329832518,
+          "n": 399
+        },
+        "eng": {
+          "s_at_k": 0.8297872340425532,
+          "mrr": 0.598839074636947,
+          "n": 470
+        },
+        "fra": {
+          "s_at_k": 0.9297423887587822,
+          "mrr": 0.778934797962901,
+          "n": 427
+        },
+        "msa": {
+          "s_at_k": 0.971830985915493,
+          "mrr": 0.931924882629108,
+          "n": 71
+        },
+        "pol": {
+          "s_at_k": 0.8518518518518519,
+          "mrr": 0.7609466857730747,
+          "n": 432
+        },
+        "por": {
+          "s_at_k": 0.8131868131868132,
+          "mrr": 0.5717503924646781,
+          "n": 455
+        },
+        "spa": {
+          "s_at_k": 0.8789954337899544,
+          "mrr": 0.6975103283322461,
+          "n": 438
+        },
+        "tha": {
+          "s_at_k": 0.9856115107913669,
+          "mrr": 0.9071028891172775,
+          "n": 139
+        },
+        "tur": {
+          "s_at_k": 0.8788501026694046,
+          "mrr": 0.7168679312929825,
+          "n": 487
+        }
+      },
+      "macro_avg_s_at_k": 0.8972907699452335,
+      "macro_mrr": 0.7410587172864425
+    }
+  },
+  "chunking": null,
+  "embedding_cache_use": {
+    "orig": {
+      "fact_checks": {
+        "n": 260880,
+        "n_embedded": 0,
+        "n_cached": 260880,
+        "embed_s": 0.0
+      },
+      "posts": {
+        "n": 4276,
+        "n_embedded": 0,
+        "n_cached": 4276,
+        "embed_s": 0.0
+      }
+    },
+    "eng": {
+      "fact_checks": {
+        "n": 260880,
+        "n_embedded": 0,
+        "n_cached": 260880,
+        "embed_s": 0.0
+      },
+      "posts": {
+        "n": 4276,
+        "n_embedded": 4276,
+        "n_cached": 0,
+        "embed_s": 32.6040735244751
+      }
+    },
+    "both": {
+      "fact_checks": {
+        "n": 260880,
+        "n_embedded": 0,
+        "n_cached": 260880,
+        "embed_s": 0.0
+      },
+      "posts": {
+        "n": 4276,
+        "n_embedded": 0,
+        "n_cached": 4276,
+        "embed_s": 0.0
+      }
+    }
+  },
+  "timing": {
+    "embed_total_s": 42.24712252616882,
+    "search_total_s": 2.5527374744415283,
+    "total_s": 57.65408730506897
+  },
+  "config": {
+    "run_name": "dense_mono_test_origeng_both_mean",
+    "data_dir": "data/raw/semeval2025_task7_data/test_set",
+    "track": "monolingual",
+    "eval_split": "test",
+    "text_variant": "orig+eng+both",
+    "combo": "origeng_both_mean",
+    "model": "intfloat/multilingual-e5-large",
+    "model_label": "mE5-large",
+    "max_seq_length": 512,
+    "batch_size": 32,
+    "k": 10,
+    "top_n": 100
+  }
+}

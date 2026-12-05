@@ -556,6 +556,16 @@ All numbers reported in the project come from running the code in this repositor
 - **What was done:** merged `main` (0f78a9a, with PRs #22–#25) into `s2-12-temporal-rules` and retargeted PR #36 from `s2-5-temporal` to `main`. The only conflict was this log: Session 14 (record 37) was placed before Session 15 in date order, and record 41 was moved into the Session 15 section of `main` (between records 39 and 42); the branch's own Session 15 header was dropped because the header on `main` already covers PR #36. Besides this log, the branch differs from `main` only in the S2-12 files (`results/temporal/`, `scripts/temporal_deployment.py`, its tests).
 - **Verification:** compared the non-empty lines of the merged log with both parents: none from `main` lost, the only branch line not kept is the duplicate Session 15 header, no new lines besides this record. The headline S@10 / MRR@10 in `metrics.json` of all eight runs the deployment-style evaluation reads are unchanged between the branch and `main`, so the committed `deployment_eval.{json,md}` still holds. `tests/test_temporal.py`, `tests/test_temporal_deployment.py` and `tests/test_configs.py` on the merged tree: 960 passed / 1092 skipped. No dataset text was read, printed or committed; the test split was not touched.
 
+## 2026-12-05 — S2-10, final test and stage-2 report
+
+### 53. Plan and complete the final evaluation and report (issue #16)
+
+- **Human:** Jakub Spišák. **Tool / model:** Codex Desktop, GPT-6 family.
+- **Prompt (faithful summary):** inspect FCCR issue #16 (S2-10) and the repository rules, propose an implementation plan first, then begin upon “začnime”. Use a separate branch, attribute the commits to Jakub, and keep the work local with no automatic push or changes to main.
+- **What was used:** Codex inspected the approved freeze and previous local preparation, validated the eight test YAMLs against their frozen dev counterparts, reused the two existing BM25 inputs and the local mE5 caches, ran the eight scheduled configurations, prepared aggregate diagnostics and LaTeX tables, and drafted the Slovak report, README updates and this appendix.
+- **Verification:** each new prediction file agreed with `scripts/score_official.py`. The saved RRF and LLR rankings matched on every test post. A separate aggregate check of the raw test post instances confirmed that none of the 8,276 test posts have a numeric timestamp. The report tables were generated from stored results or organizer baselines, with historical leaderboard references checked against Peng et al., Tables 8–9. The offline CPU test run follows the CI setup. The optional GPU cross-encoder test could not load its unrelated model from local cache. Dataset text, cache, model weights, and prediction files stayed local.
+- **Follow-up (2026-12-05, same human and tool):** Jakub asked Codex to download `BAAI/bge-reranker-v2-m3` and run the specific GPU test. The model was saved in the gitignored local cache and its SHA-256 matched the published model file. With Hugging Face in offline mode, `tests/test_rerank.py::test_real_cross_encoder_prefers_matching_pair` passed on the RTX 4060 Laptop GPU (`1 passed in 23.85s`).
+
 ## 2026-12-05 — S2-13, address the PR #38 review
 
 ### 54. Update the figure config to the frozen final runs and merge main (PR #38 review)
@@ -603,3 +613,31 @@ All numbers reported in the project come from running the code in this repositor
 - **Prompt (translated from Slovak):** "resolve the conflict in 38".
 - **What was done:** merged `origin/main` (ef3c0dd, PRs #36 and #40 included) into `s2-13-figures` with a merge commit (e994ddd), not a rebase, because the repository forbids rewriting pushed history. The only conflict was `docs/llm_usage.md`, in one block. The branch's record 54 section (Session "2026-12-05 — S2-13, address the PR #38 review") was moved to sit directly before the record 55 section. Every record from both sides was kept with its text unchanged; no renumbering. The other files from the merge were not conflicting. The branch's diff against `origin/main` is limited to the figure config, the figure script, its tests, `requirements.txt` and this log.
 - **Verification:** `git merge-tree --write-tree origin/main HEAD` exits 0 (no conflict). `git diff origin/main HEAD -- docs/llm_usage.md | grep -c '^-[^-]'` prints 0 (no line from main removed). `grep -oE '^### [0-9]+' docs/llm_usage.md | sort | uniq -d` prints nothing, and `grep -cE '^(<<<<<<<|=======|>>>>>>>)' docs/llm_usage.md` prints 0. `git diff --stat origin/main HEAD` lists only `configs/figures/figures.yaml`, `docs/llm_usage.md`, `requirements.txt`, `scripts/make_figures.py` and `tests/test_make_figures.py`. `timeout 900 .venv/Scripts/python.exe -m pytest -q -rs tests/test_make_figures.py tests/test_configs.py` gave 1361 passed / 1885 skipped, exit 0; `test_real_config_builds_on_committed_jsons` ran and passed (checked separately, not skipped). The full suite was not run. No figure files were generated; `git status` is clean. No dataset text or predictions were read or committed; the test split was not touched.
+
+## 2026-12-05 — S2-14, English Stage 2 AI-use appendix
+
+### 60. Complete the English Stage 2 AI-use appendix
+
+- **Human:** Jakub Spišák. **Tool / model:** Codex Desktop, GPT-6 family.
+- **Prompt (faithful summary, Slovak original):** check for assigned work in FCCR, then finish the English appendix now and leave the LLR changes for later.
+- **What was used:** Codex reconciled the Stage 2 entries available on GitHub main and the report branch, wrote the English appendix with one entry per documented use and marked translations of Slovak prompts, and rebuilt the report PDF.
+- **Verification:** checked the appendix against the source entries by number and reviewed the rebuilt appendix pages.
+
+## 2026-12-05 — S2-10, fix timestamp parsing and repeat the frozen LLR runs
+
+### 61. Correct test timestamp parsing and update the Stage 2 results
+
+- **Human:** Jakub Spišák. **Tool / model:** Codex Desktop, GPT-6 family.
+- **Prompt (faithful summary, Slovak original):** rerun the tests needed for LLR, update the results and commit after verification.
+- **What was used:** Codex added offset-aware ISO timestamp parsing while preserving the original date window, added tests and aggregate timestamp diagnostics, and repeated only the two pre-registered LLR test runs over the saved RRF inputs and train-fitted prior. It regenerated the tables and revised the README and report.
+- **Dated correction to record 53:** the initial run ignored test-post timestamps because they were strings. The corrected parser found usable timestamps within the existing date window for 2,698 mono and 2,672 cross test posts. The corrected frozen results are mono S@10 0.9325 / MRR@10 0.7924 and cross S@10 0.7608 / MRR@10 0.4660.
+- **Verification:** all train/dev post and fact-check timestamps extracted identically before and after the change. The official scorer agreed on S@10 for both reruns, including all mono languages. The aggregate diagnostics verified identical RRF and LLR candidate sets. The CPU test suite recorded 1,590 passed and 1,942 skipped. The rebuilt report was checked for layout and updated results.
+
+## 2026-12-05 — PR #41, re-review follow-up
+
+### 62. Resolve the report branch merge conflict and incorporate review feedback
+
+- **Human:** Jakub Spišák. **Tool / model:** Codex Desktop, GPT-6 family.
+- **Prompt (faithful summary, Slovak original):** check the follow-up review, apply the requested changes, and prepare a command to update the PR branch.
+- **What was used:** Codex merged the current main branch into the Stage 2 report branch, preserved both AI-usage histories and explained the numbering gaps in the appendix. It documented the frozen timestamp bounds and test coverage, and included the dev ablation figure generated by the committed figure script.
+- **Verification:** compared the log against both merge parents, and checked that appendix record numbers match the unique, numerically ordered Stage 2 entries in the log. Checked the date bounds against the implementation and the coverage against the saved diagnostics. The figure reads committed dev aggregates. The regenerated PDF was checked visually, and the full CPU test suite finished with 1,621 passed and 1,942 skipped. No new test benchmark runs were needed.

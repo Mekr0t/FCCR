@@ -10,6 +10,7 @@ Task: [SemEval-2025 Task 7](https://disai.eu/semeval-2025/) · overview paper: [
 | | |
 |---|---|
 | **Stage 1 report (PDF, Slovak)** | [`report/stage1/main.pdf`](report/stage1/main.pdf) — source: [`report/stage1/main.tex`](report/stage1/main.tex) |
+| **Stage 2 report (PDF, Slovak)** | [`report/stage2/main.pdf`](report/stage2/main.pdf) — source: [`report/stage2/main.tex`](report/stage2/main.tex) |
 | Use of LLMs / AI agents (appendix) | [`docs/llm_usage.md`](docs/llm_usage.md) |
 | Literature notes + BibTeX | [`docs/literature.md`](docs/literature.md), [`docs/references.bib`](docs/references.bib) |
 | Dataset statistics | [`results/data_stats.md`](results/data_stats.md) |
@@ -23,9 +24,11 @@ Task: [SemEval-2025 Task 7](https://disai.eu/semeval-2025/) · overview paper: [
 | Organizers' multilingual-E5-large | 0.8589 | 0.6373 |
 | Ours — BM25 baseline (English translations, `\w+` tokens) | 0.7714 | 0.5373 |
 | Ours — BM25 + stemming/stopwords/Thai segmentation (mono: orig+eng, cross: eng) | 0.8682 | 0.6225 |
-| **Ours — mE5-large zero-shot (mono: orig+eng, cross: eng)** | **0.8862** | **0.6813** |
+| Ours — mE5-large zero-shot (mono: orig+eng, cross: eng) | 0.8862 | 0.6813 |
+| Ours — frozen weighted RRF | 0.9177 | 0.7123 |
+| **Ours — Stage 2 frozen weighted RRF + temporal LLR** | **0.9325** | **0.7608** |
 
-Stage 1 (baselines) is done. Stage 2 roadmap: rank fusion (RRF) → fine-tuning mE5 with hard negatives → cross-encoder reranking → own contribution (truncation handling, temporal signal), plus error analysis. See [`CLAUDE.md`](CLAUDE.md) for the full plan and conventions.
+The initial test pass ignored the test posts' text timestamps, so LLR was inactive. After fixing the parser, the two frozen LLR runs were repeated using the saved RRF inputs, the same prior and the same weight. In the existing date window, usable timestamps were available for 2,698 of 4,276 mono posts and 2,672 of 4,000 cross posts. The dev ablations and the test protocol are documented in [`docs/final_config.md`](docs/final_config.md).
 
 ## Team rules (short version)
 
@@ -119,6 +122,30 @@ Each run writes `results/<run_name>/metrics.json` and `predictions.json` (gitign
 For an independent reproduction, copy each frozen YAML and change only `run_name` (also rename the YAML to match), so the original metrics and predictions are preserved.
 The test count depends on the YAML files and locally saved predictions. Some parameterized config checks deliberately skip when they do not apply; the model test needs CUDA and a loadable E5 model, and saved-prediction checks need the official data and prediction files. `-rs` shows each skip reason.
 
+## Reproducing the stage-2 results
+
+Use the frozen YAMLs below. Start with the two BM25 variants per track and the dense score combination, then run fusion and temporal re-scoring. A new checkout needs to generate the local prediction files for the reused Stage-1 BM25 inputs if they are absent. Dense runs reuse matching embedding caches and can take considerably longer on a cold cache.
+
+| Track | Runner | Config names (under `configs/`, with `.yaml`) |
+|---|---|---|
+| Mono | `run_bm25.py` | `bm25_mono_test_both_stem_stop_thai`, `bm25_mono_test_eng_stem_stop` |
+| Mono | `run_dense_combo.py` | `dense_mono_test_origeng_both_mean` |
+| Cross | `run_bm25.py` | `bm25_cross_test_eng_stem_stop`, `bm25_cross_test_both_stem_stop_thai` |
+| Cross | `run_dense_combo.py` | `dense_cross_test_origeng_mean` |
+| Both | `run_fusion.py` | `rrf_mono_test_D_k10_wb0.3`, `rrf_cross_test_C_k60_wb0.3` |
+| Both | `run_temporal.py` | `temporal_mono_test_rrfD_llr_l0.1`, `temporal_cross_test_rrfC_llr_l0.1` |
+
+Invoke each as `python scripts/<runner> --config configs/<name>.yaml` and add `--allow-test` for the dense combination, fusion and temporal runners. In a separate reproduction run with renamed YAMLs, also point the copied fusion `inputs` and temporal `base_run` to the renamed upstream outputs. The train-fitted prior is already in `results/temporal/llr_prior.json`.
+
+| Frozen test configuration | S@10 | MRR@10 |
+|---|---:|---:|
+| `rrf_mono_test_D_k10_wb0.3` | 0.9177 | 0.7604 |
+| `temporal_mono_test_rrfD_llr_l0.1` | 0.9325 | 0.7924 |
+| `rrf_cross_test_C_k60_wb0.3` | 0.7123 | 0.4062 |
+| `temporal_cross_test_rrfC_llr_l0.1` | 0.7608 | 0.4660 |
+
+Verify each saved ranking with `python scripts/score_official.py --track <monolingual|crosslingual> --split-dir data/raw/semeval2025_task7_data/test_set --pred results/<name>/predictions.json`. Run `python scripts/make_report_tables.py --stage2` from the repository root to regenerate the Stage-2 tables and aggregate diagnostics from the original-name results, local saved rankings and the official data.
+
 ## Evaluation protocol
 
 - **Tune on dev** (`train_dev_sets`, `posts_dev`). Each test configuration is chosen on dev and run once on test.
@@ -130,11 +157,11 @@ The test count depends on the YAML files and locally saved predictions. Some par
 The report compiles with [Tectonic](https://tectonic-typesetting.github.io/) (single binary, fetches packages on demand) or any TeX distribution / Overleaf (pdfLaTeX or XeLaTeX):
 
 ```bash
-cd report/stage1
+cd report/stage2            # use report/stage1 for the first report
 tectonic main.tex          # → main.pdf (runs BibTeX automatically; bibliography: docs/references.bib)
 ```
 
-On Overleaf, upload `main.tex`, the `tables/` folder and `docs/references.bib`, and change `\bibliography{../../docs/references}` to `\bibliography{references}`.
+On Overleaf, upload the report's `.tex` sources, `tables/` folder and `docs/references.bib`, and change `\bibliography{../../docs/references}` to `\bibliography{references}`.
 
 ## Layout
 
@@ -151,6 +178,7 @@ scripts/make_report_tables.py  report tables from results/*/metrics.json → res
 configs/                     one YAML per experiment
 results/                     metrics per run, results.md summary, statistics, report tables
 report/stage1/               stage-1 report (LaTeX source, tables, PDF)
+report/stage2/               stage-2 report (LaTeX source, tables, PDF)
 docs/                        literature notes, BibTeX, LLM/AI usage appendix
 tests/                       pytest suite
 ```

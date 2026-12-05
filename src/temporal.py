@@ -1,7 +1,7 @@
 """Temporal signal for fact-check retrieval (S2-5).
 
 A fact-check is usually published close to the social-media post it answers, and both carry
-timestamps (`instances`, unix seconds). This module turns that into a re-scoring feature:
+timestamps (`instances`, Unix seconds or offset-aware ISO datetimes). The re-scoring uses:
 
 - timestamps: `earliest_timestamp` (min over the valid instance timestamps), `delta_days`
   (post time minus fact-check time in days; positive = the fact-check came first).
@@ -17,6 +17,7 @@ timestamps (`instances`, unix seconds). This module turns that into a re-scoring
 from __future__ import annotations
 
 import math
+from datetime import datetime
 
 import numpy as np
 
@@ -37,7 +38,8 @@ def instance_timestamps(instances, lo=TS_MIN, hi=TS_MAX):
     """Valid timestamps (float seconds) of a parsed `instances` cell; [] if none.
 
     Each instance is a (timestamp, platform_or_url) pair; the timestamp may be None, and the
-    cell may be '' (unparsed) or empty. Values outside [lo, hi] and non-numeric ones are dropped.
+    cell may be '' (unparsed) or empty. ISO strings must include a UTC offset.
+    Invalid dates and values outside [lo, hi] are dropped.
     """
     out = []
     if not isinstance(instances, (list, tuple)):
@@ -46,7 +48,15 @@ def instance_timestamps(instances, lo=TS_MIN, hi=TS_MAX):
         if not isinstance(inst, (list, tuple)) or not inst:
             continue
         t = inst[0]
-        if isinstance(t, bool) or not isinstance(t, (int, float)) or math.isnan(t):
+        if isinstance(t, str):
+            try:
+                date = datetime.fromisoformat(t)
+                if date.tzinfo is None:
+                    continue
+                t = date.timestamp()
+            except (ValueError, OverflowError, OSError):
+                continue
+        if isinstance(t, bool) or not isinstance(t, (int, float)) or not math.isfinite(t):
             continue
         if lo <= t <= hi:
             out.append(float(t))

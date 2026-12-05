@@ -43,6 +43,18 @@ def test_out_of_range_instance_is_ignored_when_a_valid_one_exists():
     assert earliest_timestamp([(4_364_582_280.0, "x"), (T0, "y")]) == T0
 
 
+def test_iso_timestamps_use_explicit_offsets_and_the_same_date_window():
+    instances = [
+        ("2020-09-13 14:26:40+02", "x"),
+        ("2020-09-13T07:26:40-05:00", "x"),
+        (T0, "x"),
+        ("2020-09-13 12:26:40", "x"),
+        ("9999-99-99 99:99:99+99", "x"),
+        ("2108-01-01 00:00:00+00", "x"),
+    ]
+    assert instance_timestamps(instances) == [T0, T0, T0]
+
+
 def test_signed_log_symmetric_and_zero():
     x = signed_log(np.array([-9.0, 0.0, 9.0, np.nan]))
     assert x[0] == pytest.approx(-math.log(10)) and x[1] == 0.0 and x[2] == pytest.approx(math.log(10))

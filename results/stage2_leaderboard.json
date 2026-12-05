@@ -1,0 +1,9 @@
+{
+  "source": "Peng et al. (2025), SemEval-2025 Task 7, Tables 8 and 9",
+  "url": "https://aclanthology.org/2025.semeval-1.323.pdf",
+  "metric": "Test Success@10",
+  "references": [
+    {"label": "Leaderboard, 1. miesto", "monolingual": 0.9601, "crosslingual": 0.85875},
+    {"label": "Leaderboard, 10. miesto", "monolingual": 0.9232, "crosslingual": 0.78250}
+  ]
+}
