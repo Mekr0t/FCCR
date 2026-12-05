@@ -157,3 +157,154 @@ def test_load_from_exported_dir(tmp_path):
     (tmp_path / "ids.npy").write_bytes(b"corrupt")
     with pytest.raises(ValueError):
         Assets.load(str(tmp_path))
+
+
+# ---- abuse protection, headers, runtime config ----
+
+import threading  # noqa: E402
+
+from demo.backend.guard import ConcurrencyGate, GuardConfig, RateLimiter  # noqa: E402
+
+
+def make_client(encoder=None, frontend_dir="/nonexistent", raise_exc=True, **cfg):
+    assets, _ = make_assets()
+    app = create_app(SearchEngine(assets, encoder or FakeEncoder()), frontend_dir=frontend_dir,
+                     guard_config=GuardConfig(**cfg))
+    return TestClient(app, raise_server_exceptions=raise_exc)
+
+
+def test_rate_limit_429_with_retry_after():
+    with make_client(rate_per_min=3) as c:
+        for _ in range(3):
+            assert c.get("/api/search", params={"q": "abc"}).status_code == 200
+        r = c.get("/api/search", params={"q": "abc"})
+        assert r.status_code == 429
+        assert int(r.headers["retry-after"]) >= 1
+        assert "detail" in r.json()
+        assert c.get("/api/health").status_code == 200  # only /api/search is limited
+
+
+def test_rate_limit_is_per_client_and_xff_ignored_without_trust():
+    with make_client(rate_per_min=1, trust_proxy=False) as c:
+        assert c.get("/api/search", params={"q": "abc"}, headers={"X-Forwarded-For": "1.1.1.1"}).status_code == 200
+        # a spoofed header must not give a fresh budget
+        assert c.get("/api/search", params={"q": "abc"}, headers={"X-Forwarded-For": "2.2.2.2"}).status_code == 429
+
+
+def test_rate_limit_uses_rightmost_xff_with_trust():
+    with make_client(rate_per_min=1, trust_proxy=True) as c:
+        h = lambda ip: {"X-Forwarded-For": f"9.9.9.9, {ip}"}  # noqa: E731  left part is client-controlled
+        assert c.get("/api/search", params={"q": "abc"}, headers=h("1.1.1.1")).status_code == 200
+        assert c.get("/api/search", params={"q": "abc"}, headers=h("1.1.1.1")).status_code == 429
+        assert c.get("/api/search", params={"q": "abc"}, headers=h("2.2.2.2")).status_code == 200
+        # no header: falls back to the TCP peer
+        assert c.get("/api/search", params={"q": "abc"}).status_code == 200
+        assert c.get("/api/search", params={"q": "abc"}).status_code == 429
+
+
+def test_rate_limiter_window_and_bounded_memory():
+    now = [0.0]
+    rl = RateLimiter(limit=2, window=60, max_keys=5, clock=lambda: now[0])
+    assert rl.check("a") is None and rl.check("a") is None
+    assert rl.check("a") == 60
+    now[0] = 61
+    assert rl.check("a") is None  # window slid
+    for i in range(50):
+        rl.check(f"client{i}")
+    assert len(rl) <= 5
+
+
+class SlowEncoder(FakeEncoder):
+    def __init__(self):
+        super().__init__()
+        self.started, self.release = threading.Event(), threading.Event()
+
+    def encode(self, text):
+        self.started.set()
+        self.release.wait(10)
+        return super().encode(text)
+
+
+def test_503_when_queue_is_full():
+    enc = SlowEncoder()
+    with make_client(enc, max_concurrent=1, max_queue=0, rate_per_min=100) as c:
+        out = []
+        t = threading.Thread(target=lambda: out.append(c.get("/api/search", params={"q": "abc"}).status_code))
+        t.start()
+        assert enc.started.wait(5)
+        r = c.get("/api/search", params={"q": "abc"})
+        assert r.status_code == 503 and r.headers["retry-after"] and "detail" in r.json()
+        enc.release.set()
+        t.join(10)
+        assert out == [200]
+        assert c.get("/api/search", params={"q": "abc"}).status_code == 200  # slot was released
+
+
+def test_gate_queue_semantics():
+    g = ConcurrencyGate(1, 1, timeout=0.05)
+    assert g.acquire()  # holder
+    assert g.acquire() is False  # queued, timed out
+    g._waiting = 1
+    assert g.acquire() is False  # queue full: rejected immediately
+    g._waiting = 0
+    g.release()
+    assert g.acquire()
+
+
+def test_gate_releases_slot_on_engine_error():
+    class Boom(FakeEncoder):
+        def encode(self, text):
+            raise RuntimeError("x")
+
+    with make_client(Boom(), raise_exc=False, max_concurrent=1, max_queue=0) as c:
+        assert c.get("/api/search", params={"q": "abc"}).status_code == 500
+        assert c.get("/api/search", params={"q": "abc"}).status_code == 500  # not 503: slot released
+
+
+def test_security_headers_on_all_responses(tmp_path):
+    (tmp_path / "index.html").write_text("<html>index</html>")
+    with make_client(frontend_dir=str(tmp_path)) as c:
+        for path in ("/", "/api/health", "/api/config", "/api/search?q=ab", "/api/nothing"):
+            r = c.get(path)
+            assert r.headers["x-content-type-options"] == "nosniff", path
+            assert r.headers["referrer-policy"] == "no-referrer", path
+            csp = r.headers["content-security-policy"]
+            assert "script-src 'self'" in csp and "'unsafe-inline'" not in csp.split("style-src-attr")[0], path
+            assert "frame-ancestors" in csp and "huggingface.co" in csp and "*.hf.space" in csp, path
+            assert "x-frame-options" not in r.headers
+
+
+def test_no_query_or_ip_in_logs(caplog):
+    caplog.set_level("DEBUG")
+    with make_client(rate_per_min=1, trust_proxy=True) as c:
+        h = {"X-Forwarded-For": "203.0.113.77"}
+        c.get("/api/search", params={"q": "very secret words"}, headers=h)
+        c.get("/api/search", params={"q": "very secret words"}, headers=h)
+    server = " | ".join(r.getMessage() for r in caplog.records if not r.name.startswith(("httpx", "httpcore", "asyncio")))
+    assert "demo" in {r.name for r in caplog.records} and "secret" not in server and "203.0.113.77" not in server
+
+
+def test_config_endpoint(monkeypatch):
+    monkeypatch.delenv("FEEDBACK_URL", raising=False)
+    with make_client() as c:
+        j = c.get("/api/config").json()
+        assert j["feedback_url"] is None and j["n"] == 30 and j["model"]
+    monkeypatch.setenv("FEEDBACK_URL", "https://forms.example.org/f?x=1")
+    with make_client() as c:
+        assert c.get("/api/config").json()["feedback_url"] == "https://forms.example.org/f?x=1"
+    for bad in ("javascript:alert(1)", "ftp://x.org/f", "not a url", "//x.org/f", "https://"):
+        monkeypatch.setenv("FEEDBACK_URL", bad)
+        with make_client() as c:
+            assert c.get("/api/config").json()["feedback_url"] is None, bad
+
+
+def test_guard_config_from_env(monkeypatch):
+    for k in ("DEMO_MAX_CONCURRENT", "DEMO_MAX_QUEUE", "DEMO_RATE_PER_MIN", "DEMO_TRUST_PROXY"):
+        monkeypatch.delenv(k, raising=False)
+    d = GuardConfig.from_env()
+    assert (d.max_concurrent, d.max_queue, d.rate_per_min, d.trust_proxy) == (2, 8, 20, False)
+    monkeypatch.setenv("DEMO_MAX_CONCURRENT", "4")
+    monkeypatch.setenv("DEMO_MAX_QUEUE", "oops")
+    monkeypatch.setenv("DEMO_TRUST_PROXY", "1")
+    e = GuardConfig.from_env()
+    assert (e.max_concurrent, e.max_queue, e.trust_proxy) == (4, 8, True)
