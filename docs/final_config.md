@@ -47,7 +47,12 @@ Notes for the report:
 
 - **S2-3 cross-encoder reranking** (bge-reranker-v2-m3, zero-shot, eng text): no clear gain over the
   S2-1 fusion on dev (best +0.26 points S@10 mono and +1.26 points cross, both with lower MRR; the
-  reranker alone was 7-9 points worse). See `results/rerank_dev_ablation.md`.
+  reranker alone was 7-9 points worse; the mono gain is 7 posts net: eng +4, fra +2, spa +1). It was
+  evaluated only on the S2-1 fusion candidates, not on the final candidate lists (new fusion +
+  temporal), so the measured effect does not necessarily carry over, and only with English text
+  (`text_variant: eng`; `orig` for mono is the obvious untested variant). Its latency (0.06-0.29 s
+  per post for N = 20-100) was measured on an RTX 3080 12 GB, not on the demo laptop.
+  See `results/rerank_dev_ablation.md`.
 - **S2-2 fine-tuned mE5:** not done before the freeze.
 - **Temporal signal:** valid for retrospective matching (fact-checks published after the post are
   allowed); the strict "only older fact-checks" setting and the task-rule check are S2-12.
