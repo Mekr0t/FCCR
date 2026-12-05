@@ -63,3 +63,7 @@ Thumbs.db
 
 # report build output (CI / local tectonic --outdir build)
 report/**/build/
+
+# S2-6b annotation files (ids, labels, paraphrased notes only; no dataset text)
+!results/error_analysis/annotations_*.csv
+!results/error_analysis/adjudicated.csv

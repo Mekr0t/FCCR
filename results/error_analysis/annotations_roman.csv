@@ -1,0 +1,172 @@
+case_id,primary,secondary,note
+cross:24343,WEAK,TOPIC,"Pochvala indickej armády neuvádza, aký manéver vykonala. Výsledky opisujú nálety a oslavy."
+mono:11100,NEARDUP,MULTI,Ôsmy výsledok priamo preveruje súvis medzi studenou vodou po jedle a rakovinou. Ďalšie sa sústreďujú na infarkt.
+mono:4932,NEARDUP,,Prvý výsledok identifikuje starší záber násilia z Biháru pripisovaný zásahu v Assame.
+mono:22162,IMG,TOPIC,"OCR naznačuje dohodu, ale neodhaľuje, kto vo videu vyzýva na mobilizáciu. Výsledky sa viažu na iné dohody."
+mono:20055,TOPIC,,"Výsledky riešia covid a proroctvá, bez spojenia údajnej hmyzej epidémie s fotografiou poraneného človeka."
+mono:25703,NEARDUP,IMG,Prvý výsledok preveruje totožnosť zadržaného muža a rovnaké tvrdenie o práci pre FBI. Samotný opis videa jeho povolanie neuvádza.
+mono:19452,NEARDUP,,Výsledok o plačúcom dieťati s knihou preveruje datovanie rovnakej fotografie po náletoch.
+mono:7045,TOPIC,,"Príspevok pomenúva protest pracujúcich. Výsledky rozoberajú čiastkové incidenty a študentské protesty, nie pôvod záberu pri parlamente."
+mono:27121,NEARDUP,,"Prvý výsledok preveruje údajnú izoláciu nákazy vo Wu-chane vrátane tvrdenia o Pekingu, ktoré príspevok uvádza hneď na začiatku."
+mono:14759,WEAK,,Zoznam adresátov reakcie a odkaz neumožňujú identifikovať zámenu nemocníc.
+cross:8026,TOPIC,,OCR opisuje podozrenie na fingované krvácanie. Výsledky riešia iné policajné zásahy a iné videá.
+cross:3190,IMG,TOPIC,"Hashtagy určujú chorobu a región. OCR neukazuje, že na zázname má byť konkrétny pacient sprevádzaný novinármi."
+cross:10311,NEARDUP,,"Šiesty a deviaty výsledok priamo preverujú, či CNN už v októbri odvysielala prvé britské očkovanie."
+cross:24568,NEARDUP,,Prvý výsledok spája údajnú odplatu za znásilnenie v Indii s tým istým záberom z Ekvádoru.
+cross:23691,TOPIC,,"Výsledky riešia iných nositeľov sikhského turbanu pri protestoch a návštevách, bez spoločného obradu s pakistanským premiérom."
+cross:26718,NEARDUP,TRANS,Prvý výsledok preveruje liečbu covidu hydroxychlorochínom. OCR navyše rozdeľuje názov lieku do dvoch slov.
+mono:23015,NEARDUP,WEAK,Prvý výsledok preveruje fotografiu otca nesúceho dcéru pri údajných záplavách v Sudáne. Modlitba sama scénu neurčuje.
+mono:2176,TOPIC,,"Overenia rozoberajú spor Marcosa a Robredovej vrátane konečného súčtu hlasov. OCR však tvrdí, že údaje sa zmenili v priebehu deviatich minút."
+cross:11607,WEAK,,"Všeobecná narážka na biblické varovanie neuvádza ani sochu, ani ľudí pri nej."
+cross:2711,IMG,,OCR opisuje podmienky zadržanej prezidentky. Na identifikáciu zameneného filmového záberu chýba samotná scéna.
+mono:6361,NEARDUP,,Siedmy výsledok priamo opravuje zámenu indonézskeho trhu za miesto vzniku pandémie v Číne.
+mono:19010,WEAK,IMG,"Odkaz na stanovisko odborníkov a počet pacientov v OCR nehovoria, komu sa údajne neodporúča očkovanie."
+mono:18705,WEAK,,Oznámenie osobného predsavzatia neumožňuje odvodiť spôsob chudnutia ani použité suroviny.
+mono:25801,NEARDUP,MULTI,Druhý a tretí výsledok preverujú pravosť rovnakého údajného pokynu ministerstva. Iné výsledky rozoberajú samotnú zdravotnú radu.
+mono:13911,NEARDUP,IMG,Štvrtý výsledok identifikuje tú istú španielsku reláciu a zámenu politika vo videu. Z krátkeho úvodu a OCR sa pointa nedá vyčítať.
+cross:21886,WEAK,,Samotný odkaz neposkytuje žiadnu stopu o výročnej správe ani o výskume vakcíny.
+mono:4953,IMG,,Sťažnosť a útržky OCR nepopisujú modlitbu na strechách. Predmetom overenia je miesto zachytené na fotografii.
+mono:10439,WEAK,IMG;TOPIC,"OCR obsahuje mená kandidátov, ale nič o natrhnutých lístkoch. Výsledky riešia iné podozrenia pri voľbách."
+cross:18481,TRANS,TOPIC,"OCR zachytáva obvinenie z agitácie na ústavnom zhromaždení, ale skomolilo meno kandidáta na fotografii. Výsledky riešia iných politikov."
+cross:24217,NEARDUP,,Druhý výsledok vyvracia údajné zneužívanie v madrase identifikáciou scén z bangladéšskeho filmu.
+mono:12139,TOPIC,,Výsledky o dopravných nešťastiach neidentifikujú tú istú haváriu turistického autobusu a pôvod jej fotografií.
+cross:12664,IMG,TOPIC,Označenie fotografie a zmienka o blesku neidentifikujú sopku Taal. Výsledky skúmajú iné snímky bleskov.
+mono:25550,TRANS,TOPIC,Anglický text označuje zvýšenie ceny lieku za pokles a skresľuje jeho názov. Výsledky zachytávajú lieky alebo ceny všeobecne.
+mono:17570,WEAK,,"Veta o rozdávaní potravín neuvádza kandidáta ani predmet, ktorý mal rozdávať namiesto nich."
+cross:8447,NEARDUP,,Šiesty výsledok identifikuje tú istú ruskú nehodu vydávanú za smrť švédskeho karikaturistu.
+mono:21018,WEAK,TOPIC,"Zmienka o pilotovi nepovie, že spor cestujúcich súvisí s očkovaním. Výsledky opisujú iné letecké príhody."
+mono:4739,TOPIC,,Odstránenie maternice aj následné tehotenstvo sú už v jadre rozprávania. Výsledky rozoberajú zázraky alebo interrupcie oddelene.
+cross:21549,WEAK,,Nadšenie z chodenia do práce neobsahuje tvrdenie o zvýšení minimálnej mzdy ani sumu.
+mono:16260,NEARDUP,,"Prvý výsledok preveruje nahrávku namierenú proti Petrovým stúpencom, pripísanú rovnakému novinárovi."
+mono:5402,NEARDUP,MULTI,Druhý výsledok sa zhoduje s tvrdením z OCR o neúčinnosti chrípkovej vakcíny. Ďalšie reagujú na text o karanténe.
+cross:23960,NEARDUP,,Štvrtý a siedmy výsledok preverujú rovnakú fotografiu údajnej samovraždy hladujúcej rodiny počas uzávery.
+mono:19070,WEAK,,"Prezývka futbalistu a symboly neumožňujú odvodiť, že príspevok pripisuje hráčovi tričko s kandidátom."
+mono:21053,TOPIC,,OCR umiestňuje sprievod do Pampangy. Výsledky o Marcosových sprievodoch riešia rekord v ich dĺžke.
+mono:18345,MULTI,,Výsledky priamo reagujú na výroky z grafiky o PCR a izolácii vírusu. Zlaté overenie rieši vydávanie grafiky za materiál NHS.
+mono:8195,NEARDUP,MULTI,"Siedmy a deviaty výsledok preverujú, či egyptské zobrazenie súvisí s trestom. Ďalšie skúmajú zdravotné následky výteru."
+cross:21382,NEARDUP,,Prvý výsledok preveruje rovnakú snímku rodiny vo vode údajne počas austrálskych požiarov v sezóne 2019/2020.
+mono:6911,WEAK,,Poďakovanie neidentifikuje právničku ani jej tvrdenia o očkovaní a rúškach.
+mono:14918,IMG,TRANS,"Text odkazuje na zábery z futbalu, ale nepopisuje streľbu. Preklad navyše mení označenie výtržnosti na označenie fámy."
+cross:11160,TOPIC,,Výsledky súvisia s covidom a vládnymi opatreniami. Chýba overenie fotografie Duterteho návštevy vojakov.
+cross:2611,IMG,TRANS,"Skomolené mená v OCR neodhaľujú, prečo mali mať srílanskí poslanci nálepky na oblečení. Overenie sa týka ich fotografie."
+mono:14474,WEAK,,Poďakovanie s miestnym názvom a dátumom nevyjadruje tvrdenie o politickom zhromaždení.
+cross:4315,NEARDUP,,Prvé tri výsledky skúmajú rovnaké pripísanie streľby rádžputským oslavám po zákaze pyrotechniky.
+cross:25117,TOPIC,,"Príbeh o žene na pumpe spája incident s obchodom s orgánmi. Výsledky preverujú iné gangy, podvody na pumpách či čínske obchody."
+cross:4169,NEARDUP,MULTI,"Prvý výsledok pokrýva tú istú kombináciu rád o maskách, prežívaní vírusu na povrchoch a horúcej vode. Iné skúmajú jednotlivé rady."
+mono:7229,NEARDUP,MULTI,Tretí výsledok skúma zoznam jednoduchých opatrení proti nákaze. Viaceré ďalšie rozoberajú jeho konkrétne body o nápojoch a dýchaní.
+mono:4369,TOPIC,,Výsledky opisujú rozlúčky vojakov v starších dokumentoch alebo filmoch. Neidentifikujú amerického mariňáka z roku 2018.
+mono:7603,NEARDUP,,Druhý a štvrtý výsledok vysvetľujú pôvod záberov pripisovaných zabíjaniu kresťanov Talibanom.
+mono:28003,WEAK,IMG,"V OCR sa zachovala lehota jedného dňa, ale chýba predmet výstavby aj krajina. Popis obsahuje najmä reklamu na účty."
+cross:24753,WEAK,,"Sarkazmus o označovaní vozidiel nespresňuje dopravcu, politika ani čas použitia nákladných áut."
+cross:24972,NEARDUP,,Hneď prvé výsledky preverujú tvrdenie z OCR o štyroch dňoch v hrdle a o kloktaní slanej či octovej vody.
+mono:13262,TOPIC,,"Výsledky vysvetľujú rôzne ukazovatele účinnosti vakcín, ale nepreverujú túto krivku počtu prípadov v Izraeli."
+mono:25960,NEARDUP,IMG,"Štvrtý výsledok preveruje odstránenie kašmírskej vlajky zo sekretariátu. OCR identifikuje budovu, ale rozdiel vlajok nezachytáva."
+mono:158,WEAK,IMG,Zvyšky rozhrania a súhlasný komentár v OCR nehovoria nič o úhrade testu onkologickému pacientovi.
+mono:959,NEARDUP,,Ôsmy výsledok preveruje údajnú prítomnosť Adélia Bispa na spoločnej fotografii s Lulom.
+cross:24890,WEAK,,Pozvánka na cestu do Kolomba nespomína protest ani dopravu zobrazenú na údajnom zázname.
+mono:10693,NEARDUP,,Prvý výsledok preveruje autorstvo Fauciho prirovnania covidu k ovčím kiahňam.
+cross:24309,NEARDUP,MULTI,Druhý výsledok preveruje starší záznam poškodzovania hindského nápisu. Šiesty reaguje na samostatnú zmienku o vežiach Jio.
+mono:11275,WEAK,TOPIC,Odkaz kritikom polície nespresňuje štát ani použitie granátu. Výsledky preverujú iné prípady policajného násilia.
+cross:7379,NEARDUP,,Deviaty výsledok takisto identifikuje čínsky výbuch z roku 2015 vydávaný za útok na Ukrajine.
+mono:7052,IMG,TOPIC,"OCR zachytáva názov fóra, ale nie výrok riaditeľa Pfizeru o znížení populácie. Výsledky opisujú iné tvrdenia o fóre."
+cross:4388,IMG,,"Bez fotografie sa zo všeobecnej poznámky v OCR nedá vyčítať, kto držal ktorú vlajku."
+mono:21231,WEAK,,Rečnícka otázka bez opisného obsahu neumožňuje identifikovať ženu s kyslíkovou fľašou.
+mono:22070,NEARDUP,,Prvé dva výsledky vyvracajú rovnaký zoznam údajných škodlivých účinkov rúšok vrátane zníženia príjmu kyslíka.
+cross:5361,TRANS,TOPIC,Preklad nahradil výraz o očkovaní opicou a doslovne preložil zbavovanie sa zodpovednosti. Výsledky odbočili k hygiene a opičím kiahňam.
+mono:887,NEARDUP,,"Prvé dve overenia priamo reagujú na tvrdenie z OCR, že po nástupe nového variantu zmiznú pozitívne testy na starší."
+cross:22115,WEAK,,"Pochvala Marcosových pravidiel pre firmy nespresňuje, ktorého opatrenia sa týka. Sumu mzdy nemožno odvodiť."
+mono:25808,NEARDUP,,Druhý výsledok sa venuje pravosti snímok toho istého februárového meteoru v Mexiku.
+cross:24760,IMG,,Všeobecné upozornenie a poškodený nápis neodhaľujú selfie prezidenta so spiacim zamestnancom.
+mono:20445,WEAK,TOPIC,Hodnotenie prezidenta neobsahuje sumy minimálnej mzdy ani obdobie. Výsledky sa viažu na jeho popularitu.
+mono:9942,NEARDUP,TRANS,Prvý výsledok preveruje miesto rovnakého útoku ohňom na policajtov. Doslovný preklad idiómu v OCR zastiera spôsob útoku.
+mono:1094,NEARDUP,MULTI,Ôsmy výsledok priamo skúma Bidenovu údajnú vinu za drahý benzín. Tretí pokrýva ďalšie motívy o daniach a hraniciach.
+cross:24279,IMG,TOPIC,"OCR potvrdzuje názov nemocnice, ale neodhaľuje psy na lôžkach. Výsledky hovoria všeobecne o zlých podmienkach či záplavách."
+mono:10480,TOPIC,,"Výsledky sa viažu najmä na protesty po opätovnom zatknutí Kanua, nie na pôvod snímky konfrontácie demonštrantov s armádou."
+cross:27074,NEARDUP,,Prvý aj štvrtý výsledok identifikujú únik amoniaku vydávaný za vypúšťanie zdravotníckeho kyslíka.
+cross:6401,NEARDUP,MULTI,Tretí a šiesty výsledok preverujú pripísanie davových fotografií berlínskemu protestu. Iné reagujú na uvádzanú účasť.
+cross:23953,NEARDUP,,Piaty a desiaty výsledok identifikujú snímky bangladéšskej obete domáceho násilia pripisované medzináboženskému manželstvu v Kérale.
+cross:11161,TOPIC,,Príspevok pripisuje prezidentovu návštevu obdobiu pandémie. Výsledky riešia správanie iných politikov a všeobecné opatrenia.
+mono:8650,NEARDUP,,Druhý výsledok priamo preveruje údajné trvalé poškodenie srdca u detí po očkovaní proti covidu.
+cross:22822,IMG,TOPIC,"Autor odkazuje na video z premiérovho sídla, ale nepomenúva speváka ani vystúpenie. Iné politické záznamy túto scénu nepokrývajú."
+mono:23553,WEAK,,Výzva na zanechanie srdiečka nedáva žiadnu stopu o rybe s údajným náboženským nápisom.
+cross:3583,NEARDUP,,Prvý výsledok skúma rovnaký Maloneov výrok o údajnom poškodení detských orgánov spike proteínom.
+cross:23925,WEAK,TOPIC,Všeobecná kritika pomerov v Kašmíre neidentifikuje zásah proti náboženskému sprievodu. Výsledky riešia rôzne incidenty.
+cross:24180,NEARDUP,,Prvé dve overenia priamo skúmajú údajnú brazílsku účasť na Modiho večernej výzve.
+cross:25519,OTHER,,"Text naráža na obálky pre pakistanských novinárov. Výsledky sa viažu na slovné spojenie o vreckách, bez vecnej súvislosti s úplatkom."
+cross:25527,WEAK,,"Pozdrav ochrancom krajiny nepomenúva Pakistan, vojenskú kolónu ani reakciu občanov."
+cross:13018,TOPIC,,Príspevok sa pýta na plánovanie pandémie a odkazuje na konkrétny film. Výsledky o pláne EÚ hodnotia prípravu očkovacieho pasu.
+mono:20561,NEARDUP,,Piaty výsledok preveruje rovnakú radu pripísanú Guptovi vrátane citróna a vynechania cukru.
+mono:6389,NEARDUP,,Prvý výsledok odkazuje na ten istý článok preverujúci päť Marcosových výrokov z volebného vlogu.
+mono:7711,TOPIC,,Výsledky preverujú rozličné zábery z údajných útokov na Ukrajinu. Popis neumožňuje stotožniť ich s konkrétnymi fotografiami zlatého overenia.
+cross:26369,NEARDUP,,Druhý výsledok pokrýva aj miestny politický kontext rovnakej fámy o nových právach Facebooku k fotografiám.
+cross:17957,WEAK,,"Slovná hra o kandidatúre a náhlej invalidite neidentifikuje osobu, vozík ani konkrétne konanie."
+mono:20213,MULTI,,Okrem rodiča s dieťaťom príspevok opisuje zabíjanie kresťanov v Afganistane. Viaceré výsledky reagujú práve na prenasledovanie kresťanov.
+mono:1822,TOPIC,,"OCR opisuje možnú expozíciu v miestnej ambulancii. Výsledky sa viažu na deti, infekciu a prevenciu mimo tejto udalosti."
+mono:942,NEARDUP,IMG,Prvé dva výsledky identifikujú zábery cesty pripísanej federálnej vláde. OCR samo nepomenúva stavbu.
+cross:9733,NEARDUP,IMG,Druhý výsledok preveruje tú istú dvojicu záberov BR-163 s porovnaním volebných období. OCR bez obrazu cestu neidentifikuje.
+mono:7547,NUMDATE,,"Najbližší výsledok tiež overuje údajný zosuv v Chiapase, ale umiestňuje ho do kaňonu Sumidero. Príspevok menuje komunitu Alta Gracia."
+mono:5484,WEAK,IMG,Otázky o účinnosti neurčujú predmet a OCR identifikuje iba televíznu reláciu. Chýba spojenie medzi očkovaním a pokračovaním opatrení.
+cross:1090,IMG,TOPIC,"OCR spomína stratu rodičov, ale scénu medzi hrobmi ani Sýriu neopisuje. Výsledky sa venujú iným príbehom detí."
+cross:9755,MULTI,NUMDATE,"Výsledky pokrývajú druhé obvinenie, že demokrati zastavili sčítanie. Prvý opisuje Georgiu, zatiaľ čo grafy sa týkajú Michiganu a Wisconsinu."
+cross:24839,TRANS,TOPIC,Rozbitá veta v OCR mení označenie kapitána na všeobecného vodcu a zastiera jeho výčitku fanúšikom. Výsledky odbočujú k iným športom.
+cross:3969,NEARDUP,TRANS,"Prvý výsledok preveruje pakistanský policajný zásah pripisovaný Kašmíru. Preklad súčasne zastiera, kto hádzal kamene."
+mono:1953,NEARDUP,,Siedmy výsledok priamo preveruje opakované započítanie ďalších pozitívnych testov tej istej osoby.
+mono:9355,TOPIC,,Údaj o vzdialenosti šírenia dymu je čitateľný. Výsledky hovoria o iných požiaroch bez spojenia Austrálie s Južnou Amerikou.
+cross:354,IMG,,V OCR je len biblická narážka. Na rozpoznanie údajného uctievania Trumpovej sochy je potrebný obsah snímky.
+mono:16274,NEARDUP,,Prvé dva výsledky preverujú ten istý film s Judy Mikovitsovou a jeho tvrdenia o pandémii a vakcínach.
+mono:13940,NEARDUP,NUMDATE,Prvý výsledok preveruje Rodmanovo tričko s rovnakým nápisom. Druhý ho pripisuje inej osobe.
+mono:13855,WEAK,TOPIC,Prosba o modlitbu za Afganistan nepopisuje otca s dcérou. Výsledky sa viažu na modlitby a iné príbehy z krajiny.
+cross:10881,NEARDUP,MULTI,Desiaty výsledok priamo skúma údajnú nahrávku riaditeľa kliniky. Ďalšie rozoberajú výroky pripisované jeho rozlúčkovému listu.
+cross:9835,NEARDUP,IMG,Druhý výsledok preveruje obvinenie spoločnosti Grupo México zo smrti korytnačiek. Druh zvieraťa sa zo samotného popisu nedá určiť.
+mono:960,NEARDUP,,Deviaty výsledok preveruje údajné stretnutie Bispa s Lulom na fotografii. OCR identifikuje muža v čiapke.
+cross:751,TOPIC,,"OCR zachytáva názov novín aj volebnú výzvu. Výsledky zdieľajú názov periodika či formát titulku, ale preverujú iné výroky."
+mono:1115,IMG,,Všeobecná výzva o odhalení utajovanej pravdy nepomenúva Michelle Obamovú ani zmenu jej vzhľadu na fotografii.
+mono:13095,NEARDUP,,"Prvé tri výsledky pokrývajú zoznam údajných výhod pri prekročení americkej hranice. Príspevok výslovne opisuje USA, kým zlaté overenie Austráliu."
+cross:489,IMG,TOPIC,OCR menuje Španielsko bez opisu rakiev. Ich spojenie s obeťami pandémie je možné posúdiť až zo snímky.
+mono:16546,WEAK,TOPIC,Otázka porovnáva dvoch prezidentov bez opisu ich reakcie na pochody. Výsledky ich spájajú s inými udalosťami.
+cross:26449,TOPIC,,Príspevok uvádza trasu a pád vagóna. Výsledky o strhnutých mostoch a tratiach nepreverujú tú istú čínsku vlakovú nehodu.
+cross:23736,IMG,,Paňdžšír a všeobecná zmienka o koristi neidentifikujú americké vozidlá. Ich pôvod závisí od zobrazenia.
+mono:11589,IMG,TOPIC,"Príspevok varuje pred drastickým videom z Johannesburgu, ale nepopisuje ľudí skákajúcich z budovy. Výsledky pokrývajú iné útoky."
+cross:6458,NEARDUP,IMG,Piaty výsledok skúma odpadnutie zdravotnej sestry po očkovaní. Z textu a loga nemocnice samotná udalosť nevyplýva.
+cross:5333,NEARDUP,MULTI,Prvé tri overenia rozoberajú rovnaký falošný výklad názvu choroby ako očkovacieho identifikátora spojeného s umelou inteligenciou.
+cross:17312,TOPIC,,"Napriek šumu je v OCR čitateľné heslo namierené proti belochom. Výsledky sa viažu na Francúzsko, no nepreverujú nápis na transparente."
+mono:6196,TOPIC,,Výsledky pripisujú jednotlivé údajné zábery ostreľovania iným zdrojom. Žiadny neidentifikuje fotografiu streľby na otvorenom poli z roku 2009.
+mono:7224,TOPIC,,Správy o protestoch na Kube a o údajnom vyslaní mexických námorníkov nepokrývajú pôvod fotografií flotily smerujúcej ku Kube.
+mono:23014,WEAK,TOPIC,Modlitba menuje iba Sudán. Fotografie obetí a záplav vo výsledkoch neidentifikujú záznam pôvodne spájaný s Jemenom.
+mono:3619,NEARDUP,IMG,Piaty výsledok priamo identifikuje turecké fotografie vydávané za škody po zemetrasení v Afganistane. Popis sám zemetrasenie nespomína.
+mono:12636,NEARDUP,TRUNC;MULTI,Šiesty výsledok preveruje interpretáciu hlásení úmrtí EMA z pripojenej tabuľky za dlhým textom. Iné reagujú na text o zdravotnom pase.
+mono:20640,NEARDUP,NUMDATE,Piaty výsledok preveruje údajný kryt na ihle pri Johnsonovom očkovaní. Ôsmy pripisuje podobnú situáciu austrálskemu premiérovi.
+mono:25295,TOPIC,,"Zvuk a svetlo nad okresom Hod umožňujú určiť pozorovaný jav. Výsledky riešia iné úkazy, bez datovania miestnych snímok meteoru."
+cross:25331,NEARDUP,,Prvý aj tretí výsledok skúmajú nesprávne datovanie archívnych fotografií do obdobia španielskej chrípky.
+cross:19647,TOPIC,,"Text vymenúva osobnosti na údajnej skupinovej snímke. Výsledky sú o jednotlivcoch, najmä Kaddáfím a Lumumbovi, v iných súvislostiach."
+mono:7473,TOPIC,,Výsledky skúmajú iné snímky čilskej polície vrátane konfrontácie so ženou. Príspevok aj zlaté overenie zdôrazňujú prenasledované dieťa.
+cross:24374,TOPIC,,"Zaznamenané heslá sa objavujú aj vo výsledkoch, ale tie opisujú iné zhromaždenia a skupiny, nie osamelého muža na kriketovom zápase."
+cross:23131,WEAK,,"Názov programu dávok a narážka na odhalenie neidentifikujú poslankyňu ani tvrdenie, že dávky poberala."
+mono:21510,NEARDUP,,Prvý výsledok preveruje ten istý plagát s ponukou bezplatného vodičského kurzu pre prisťahovalcov v Andalúzii.
+mono:11391,IMG,TOPIC,"OCR obsahuje údaje o očkovaní Pfizerom, ale neurčuje, kto vydal fyzickú kartu vo videu. Výsledky riešia iné otázky o vakcíne."
+mono:5927,WEAK,,Jednoslovná otázka s odkazom neposkytuje žiadny údaj o Bloombergovi ani o priebehu debaty.
+cross:23840,NEARDUP,MULTI,Prvý výsledok preveruje záznam ničenia hlasovacieho zariadenia v prvej fáze volieb. Tretí pokrýva aj údajné presmerovanie hlasu.
+mono:1901,NEARDUP,,Prvý a siedmy výsledok preverujú článok pripisovaný denníku Guardian o úlohe Michaela Spencera v konflikte.
+mono:2397,IMG,,"Obvinenie z úmrtí v OCR nepomenúva speváčku, politika ani vystúpenie. Rozhodujúce je identifikovať a datovať záznam."
+mono:17295,TOPIC,,"Výsledky zdieľajú austrálske požiare, ale overujú najmä snímky zvierat a dážď. Chýba scéna ľudí hľadajúcich úkryt na pláži."
+mono:16304,NEARDUP,,"Prvý výsledok výslovne skúma, či Hernández plánoval zrušiť sociálnu pomoc vrátane programu pre rodiny."
+cross:23839,NEARDUP,,Piaty výsledok priamo vysvetľuje starý únik amoniaku vydávaný za plytvanie kyslíkom dodaným vládou.
+mono:18238,TOPIC,,"OCR spája Lulu s neprijatím v Izraeli, bez epizódy o kladení kvetov. Výsledky reagujú na iné jeho údajné vyhostenie a na brazílsko-izraelské vzťahy."
+cross:21548,NEARDUP,IMG,Druhý a štvrtý výsledok určujú mexický pôvod záznamu záplav na údajnom letisku v Hajdarábade. Popis s OCR určujú len letisko.
+cross:18004,WEAK,,"Poďakovanie Dutertemu za zmenu rodného miesta neuvádza Manilský záliv, pláž ani spôsob jej úpravy."
+mono:19903,NEARDUP,,Prvé dve overenia skúmajú zábery kolóny pri parlamente v Ottawe vrátane ich skoršieho dátumu.
+mono:14379,NEARDUP,,Tretí výsledok presne zodpovedá príspevku o rozpŕchnutí davu v nigérijskom Mbaise. Zlaté overenie interpretuje záber ako správu zo Zanzibaru.
+cross:486,IMG,,"OCR prečítalo vývesky s textilným tovarom, ale nezachytilo zákaz vstupu pre ukrajinských utečencov. Tvrdenie závisí od označenia obchodu."
+cross:24543,TRANS,TOPIC,Preklad nahradil ľudské mäso neurčitým označením mŕtveho mäsa. Výsledky o trhu v Číne neidentifikujú zábery protestov a reklamnej akcie.
+mono:15716,TOPIC,,Opis údajných zahraničných organizátorov pri aute je konkrétny. Výsledky riešia rôzne protesty a inú techniku hongkonských demonštrantov.
+mono:10021,WEAK,,Vyjadrenie úľavy a všeobecné odmietnutie mediálnych správ neidentifikujú nemocnicu ani prázdne lôžka.
+mono:27976,NEARDUP,IMG;MULTI,"Siedmy výsledok preveruje fotografiu údajnej železničnej prepravy vírusu. OCR opisuje najmä inú tézu o zámere Číny, ktorú zachytáva tretí výsledok."
+mono:10960,NEARDUP,,Prvý výsledok preveruje rovnaké staršie video pripisované podvodom TMC pri voľbách v Západnom Bengálsku.
+mono:6583,IMG,,"V texte sa spomína vymaľovanie cely, v OCR je najmä značka farby. Bez fotografie sa nedajú určiť političky."
+cross:15678,NEARDUP,,Druhý a piaty výsledok preverujú rovnakú sumu a údajný dôvod úplatku WHO madagaskarskému prezidentovi.
+mono:15038,MULTI,,Prvé výsledky pokrývajú konkrétnu radu o zásaditých potravinách. Zlaté overenie hodnotí širší zoznam príznakov a odporúčaných postupov.
+cross:25507,TRANS,TOPIC,"Preklad nápisu skomolil názov pakistanskej politickej strany, podľa ktorého sa má identifikovať muž vedľa sudcu. Výsledky riešia iné spory."
+mono:18754,TOPIC,,Výsledky sa viažu na údajné modlitby v amerických uliciach počas pandémie. Chýba overenie bosnianskej slávnosti pri narodeninách proroka.
+mono:21340,MULTI,,"Výsledky riešia konkrétne rady o prenose nákazy, hygiene a prevencii, kým zlaté overenie sa pýta na autorstvo Bonnie Henryovej."
+mono:5704,NEARDUP,,"Prvé dve overenia skúmajú ten istý súbor tvrdení o zatvorení škôl, priamych dávkach a hypotékach v Kanade."
+cross:18092,NEARDUP,,Viaceré výsledky priamo skúmajú fotografiu odstavených elektromobilov mylne umiestnenú do Francúzska.
