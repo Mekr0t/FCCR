@@ -5,11 +5,12 @@
 
 This appendix covers the Stage~2 work recorded in the
 \href{https://github.com/Mekr0t/FCCR/blob/stage2/docs/llm_usage.md}{repository AI-use log}.
-The Stage~1 report contains the earlier records. The entry numbers match the
-log. Prompts are summarized in English, with translations from Slovak marked.
+The Stage~1 report contains the earlier records. The entry numbers follow the
+log and contain gaps. Prompts are summarized in English, with translations
+from Slovak marked.
 
 \newcommand{\aiusageentry}[6]{%
-  \par\addvspace{1em}%
+  \par\addvspace{0.45em}%
   \noindent\begin{minipage}{\linewidth}
   \textbf{#1. #2.}\enspace #3\par
   \noindent\textit{#4}\par
@@ -203,5 +204,11 @@ log. Prompts are summarized in English, with translations from Slovak marked.
   {Prompt summary (translated from Slovak). Rerun the tests for LLR, update the results, then commit.}
   {An offset-aware timestamp parser, diagnostics and the two frozen LLR test reruns, with updated tables and report.}
   {Regression tests checked both timestamp formats and unusable input. The official scorer agreed on both reruns, and the test diagnostics checked that the fusion candidate sets stayed identical.}
+
+\aiusageentry{62}{Report review follow-up and integration}
+  {Codex Desktop (GPT-6 family)}
+  {Prompt summary (translated from Slovak). Apply the review feedback and prepare the branch update command.}
+  {Merged main, preserved both AI-use histories, and added the date bounds and dev ablation chart.}
+  {Checked both merge parents, date coverage, the figure build and the rebuilt PDF.}
 \par
 \endgroup

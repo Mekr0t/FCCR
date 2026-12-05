@@ -63,6 +63,14 @@ Pre kandidáta $d$ je $\Delta t$ rozdiel času príspevku a najstaršieho platn�
 
 Tabuľka~\ref{tab:dev} sleduje celý vývoj systému. Prvá fúzia pomohla v~oboch úlohách. Na medzijazykovom dev samotné priemerovanie \texttt{orig} a \texttt{eng} skóre výrazne zlepšilo mE5. Interpolácia s~cross-enkodérom mierne zvýšila \sat{}, pričom MRR@10 v~oboch úlohách kleslo. Finálny systém preto používa fúziu s~časovým signálom. Dotrénovanie mE5 sa pred zmrazením konfigurácie nedokončilo. Nová fúzia s~LLR je v~mono na úrovni staršej fúzie s~LLR, v~cross má vyššie \sat{} aj MRR@10.
 
+Obrázok~\ref{fig:dev-ablation} ukazuje, ako jednotlivé kroky finálneho systému menili \sat{} na dev v~oboch úlohách.
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/ablation_dev_s_at_10.pdf}
+\caption{Vývoj \sat{} na dev. Šrafovaný stĺpec je samostatný experiment s~oknami nad dlhými mono príspevkami. Finálny systém používa kombináciu skóre označenú ako S2-4. Graf je vytvorený z~uložených metrík.}
+\label{fig:dev-ablation}
+\end{figure}
+
 \begin{table}[htbp]
 \centering\small
 \caption{Oficiálny testovací split. Výsledky organizátorov pochádzajú z~ich predikcií a publikované hranice poradia z~tabuliek 8 a 9 \citep{peng-etal-2025-semeval}.}

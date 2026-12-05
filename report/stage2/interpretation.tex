@@ -2,3 +2,4 @@ Na teste dosahuje finálny systém v~mono \sat{} $0{,}9325$ a MRR@10 $0{,}7924$,
 
 \paragraph{Časové značky v~testovacom vydaní.}
 Pri prvom vyhodnotení parser preskočil textové časové značky príspevkov, takže LLR nemenilo poradie RRF. Po oprave sme zopakovali iba dve vopred určené konfigurácie LLR s~rovnakými kandidátmi, skóre RRF, váhou a priorom z~trénovacích dát. Pôvodný rozsah platných dátumov zostal zachovaný. Použiteľný čas malo 2\,698 zo 4\,276 mono a 2\,672 zo 4\,000 cross príspevkov. Ďalších 1\,557 mono a 1\,319 cross časov bolo mimo platného rozsahu a pri 21 mono a 9 cross príspevkoch sa textový zápis nepodarilo spracovať. Pri týchto príspevkoch je časový príspevok nulový.
+Obmedzením je pôvodné okno od 1.~januára 1990 do 1.~januára 2023 (UTC), stanovené pred testom pri práci s~train/dev. Približne 35\,\% testovacích príspevkov malo čas mimo tohto okna a LLR zmenilo poradie približne pri 65\,\% príspevkov.
