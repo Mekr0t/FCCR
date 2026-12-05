@@ -1,4 +1,4 @@
-r"""Build results/report_tables.md for the stage-1 report.
+r"""Build report tables from results and official evaluation data.
 
 Built only from results/<run>/metrics.json (our runs) and the organizers' baseline predictions
 in data/raw/semeval2025_task7_data/baselines/*.json, which are read as data and scored with
@@ -6,6 +6,10 @@ src/evaluate.py against the official test reference. Overwrites results/report_t
 
 Usage (from the project root):
     .venv\Scripts\python.exe scripts\make_report_tables.py
+    .venv\Scripts\python.exe scripts\make_report_tables.py --stage2
+
+The Stage-2 mode writes LaTeX to report/stage2/tables and aggregate diagnostics
+to results/stage2_diagnostics.json. It reads the saved RRF and LLR test rankings.
 
 Bold convention: the best value per column is bold within each track group of Table A and
 within each language column of Table B (ties are all bold; values compared after rounding to
@@ -18,12 +22,14 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
 
-from src.data import eval_units, load_reference  # noqa: E402
+from src.data import eval_units, load_reference, load_split, post_language  # noqa: E402
 from src.evaluate import evaluate  # noqa: E402
+from src.temporal import TS_MAX, instance_timestamps, times_from_frame  # noqa: E402
 
 RAW_DIR = os.path.join(ROOT, "data", "raw", "semeval2025_task7_data")
 TEST_DIR = os.path.join(RAW_DIR, "test_set")
@@ -251,10 +257,144 @@ def build_report(results_dir=RESULTS_DIR, organizers=None):
     return "\n".join(lines).rstrip() + "\n"
 
 
+STAGE2_RUNS = {
+    "dev": [
+        ("BM25, vyladený", "bm25_mono_dev_both_stem_stop_thai", "bm25_cross_dev_eng_stem_stop"),
+        ("mE5-large z 1. etapy", "dense_mono_dev_both", "dense_cross_dev_eng"),
+        ("mE5-large, maximum cez okná", "dense_mono_dev_both_chunkmax", "dense_cross_dev_both_chunkmax"),
+        ("mE5-large, spájanie textových variantov", "dense_mono_dev_origeng_both_mean", "dense_cross_dev_origeng_mean"),
+        ("RRF z S2-1", "rrf_mono_dev_B_k10_wb0.3", "rrf_cross_dev_B_k30_wb0.5"),
+        ("RRF + cross-enkodér, interpolácia", "rerank_mono_dev_eng_n20_interp_a0.3", "rerank_cross_dev_eng_n50_interp_a0.3"),
+        ("RRF + LLR z S2-5", "temporal_mono_dev_rrfB_llr_l0.1", "temporal_cross_dev_rrfB_llr_l0.3"),
+        ("Finálna fúzia bez LLR", "rrf_mono_dev_D_k10_wb0.3", "rrf_cross_dev_C_k60_wb0.3"),
+        ("Finálna fúzia + LLR", "temporal_mono_dev_rrfD_llr_l0.1", "temporal_cross_dev_rrfC_llr_l0.1"),
+    ],
+    "test": [
+        ("BM25, vyladený", "bm25_mono_test_both_stem_stop_thai", "bm25_cross_test_eng_stem_stop"),
+        ("mE5-large z 1. etapy", "dense_mono_test_both", "dense_cross_test_eng"),
+        ("Finálna fúzia bez LLR", "rrf_mono_test_D_k10_wb0.3", "rrf_cross_test_C_k60_wb0.3"),
+        ("Finálna fúzia + LLR", "temporal_mono_test_rrfD_llr_l0.1", "temporal_cross_test_rrfC_llr_l0.1"),
+    ],
+}
+
+
+def _stage2_diagnostics(results_dir):
+    posts, fact_checks, _, _ = load_split(TEST_DIR)
+    cross = {}
+    failures = {}
+    for column, track in enumerate(("monolingual", "crosslingual"), start=1):
+        baseline = STAGE2_RUNS["test"][1][column]
+        fusion = STAGE2_RUNS["test"][2][column]
+        final = STAGE2_RUNS["test"][3][column]
+        gold = load_reference(TEST_DIR, track)
+        if track == "crosslingual":
+            langs = {p: post_language(posts.loc[int(p)]) for p in gold}
+        predictions = {}
+        for key, run in (("fusion", fusion), ("final", final)):
+            with (Path(results_dir) / run / "predictions.json").open(encoding="utf-8") as file:
+                predictions[run] = json.load(file)
+            if predictions[run].keys() != gold.keys():
+                raise ValueError(f"{run}: saved rankings must cover the reference post set")
+            if track == "crosslingual":
+                cross[key] = evaluate(predictions[run], gold, langs, k=10)["per_language"]
+        fused, reranked = predictions[fusion], predictions[final]
+        if any(set(fused[p]) != set(reranked[p]) for p in gold):
+            raise ValueError(f"{final}: LLR should preserve the fusion candidate set")
+        n_posts = len(gold)
+        top10 = round(evaluate(reranked, gold, k=10)["s_at_k"] * n_posts)
+        top100 = round(evaluate(reranked, gold, k=100)["s_at_k"] * n_posts)
+        # A paired comparison on fixed predictions. Both rankings have the same candidate set.
+        fusion_hits = {p for p, ids in gold.items() if not set(fused[p][:10]).isdisjoint(ids)}
+        final_hits = {p for p, ids in gold.items() if not set(reranked[p][:10]).isdisjoint(ids)}
+        failures[track] = {
+            "n": n_posts, "top_10": top10, "rank_11_to_100": top100 - top10,
+            "outside_top_100": n_posts - top100,
+            "llr_rescued": len(final_hits - fusion_hits), "llr_lost": len(fusion_hits - final_hits),
+            "rankings_changed": sum(fused[p] != reranked[p] for p in gold),
+        }
+        selected = posts.loc[[int(p) for p in gold]]
+        timestamps = [instance_timestamps(value, lo=0.0, hi=float("inf"))
+                      for value in selected["instances"]]
+        failures[track]["post_timestamps"] = {
+            "valid": sum(value is not None for value in times_from_frame(selected).values()),
+            "only_after_upper_bound": sum(bool(ts) and min(ts) > TS_MAX for ts in timestamps),
+            "without_numeric_timestamp": sum(not ts for ts in timestamps),
+        }
+        if track == "monolingual":
+            mono = {key: load_run(results_dir, name)["metrics"]["per_language"]
+                    for key, name in (("baseline", baseline), ("fusion", fusion), ("final", final))}
+    return {
+        "monolingual_languages": mono, "crosslingual_languages": cross, "failures": failures,
+        "fact_check_timestamps": {
+            "n": len(fact_checks),
+            "valid": sum(value is not None for value in times_from_frame(fact_checks).values()),
+        },
+    }
+
+
+def _latex_table(columns, headers, rows):
+    def row(cells):
+        return " & ".join(cells) + r" \\"
+
+    return "\n".join([
+        "% Generated by scripts/make_report_tables.py --stage2.",
+        r"\begin{tabular}{" + columns + "}", r"\toprule", row(headers), r"\midrule",
+        *(row(cells) for cells in rows), r"\bottomrule", r"\end{tabular}", "",
+    ])
+
+
+def build_stage2(results_dir, output_dir):
+    """Write Slovak LaTeX tables and aggregate diagnostics for the frozen system."""
+    fmt = lambda value: f"{value:.4f}".replace(".", "{,}")
+    results_dir, output_dir = Path(results_dir), Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    summary_path = results_dir / "stage2_diagnostics.json"
+    diagnostics = _stage2_diagnostics(results_dir)
+    summary_path.write_text(json.dumps(diagnostics, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    organizers = score_organizers()
+    context = json.loads((results_dir / "stage2_leaderboard.json").read_text(encoding="utf-8"))
+    for split, experiments in STAGE2_RUNS.items():
+        rows = []
+        if split == "test":
+            for label, _ in ORGANIZERS:
+                rows.append([label, *[fmt(organizers[track][label][metric])
+                                     for track in TRACK_TITLE for metric in ("s10", "mrr")]])
+        for label, mono_run, cross_run in experiments:
+            runs = [_run_scores(load_run(results_dir, name)) for name in (mono_run, cross_run)]
+            rows.append([label, *[fmt(run[metric]) for run in runs for metric in ("s10", "mrr")]])
+        if split == "test":
+            for reference in context["references"]:
+                rows.append([reference["label"], fmt(reference["monolingual"]), "--",
+                             fmt(reference["crosslingual"]), "--"])
+        headings = ["Systém", "Mono S@10", "Mono MRR", "Cross S@10", "Cross MRR"]
+        (output_dir / f"{split}.tex").write_text(_latex_table("lrrrr", headings, rows), encoding="utf-8")
+    for track in ("monolingual", "crosslingual"):
+        languages = diagnostics[f"{track}_languages"]
+        keys = tuple(languages)
+        rows = [
+            [lang, str(values["n"]),
+             *[fmt(languages[key][lang]["s_at_k"]) for key in keys], fmt(values["mrr"])]
+            for lang, values in sorted(languages["final"].items())
+        ]
+        labels = ["mE5", "RRF", "RRF + LLR"] if track == "monolingual" else ["RRF", "RRF + LLR"]
+        headings = ["Jazyk", "$n$", *labels, "Finálny MRR"]
+        (output_dir / f"{track}.tex").write_text(
+            _latex_table("l" + "r" * (len(headings) - 1), headings, rows), encoding="utf-8")
+    fields = ("n", "top_10", "rank_11_to_100", "outside_top_100", "llr_rescued", "llr_lost")
+    rows = [[label, *[str(diagnostics["failures"][track][field]) for field in fields]]
+            for track, label in (("monolingual", "Mono"), ("crosslingual", "Cross"))]
+    headings = ["Úloha", "$n$", "Top 10", "11--100", "Mimo 100", "LLR získal", "LLR stratil"]
+    (output_dir / "failures.tex").write_text(_latex_table("lrrrrrr", headings, rows), encoding="utf-8")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--results-dir", default=RESULTS_DIR)
+    ap.add_argument("--stage2", action="store_true", help="generate the Stage-2 LaTeX tables and diagnostics")
     args = ap.parse_args()
+    if args.stage2:
+        build_stage2(args.results_dir, Path(ROOT) / "report" / "stage2" / "tables")
+        return
     text = build_report(args.results_dir)
     out = os.path.join(args.results_dir, "report_tables.md")
     with open(out, "w", encoding="utf-8") as f:

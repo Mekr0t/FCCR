@@ -1,0 +1,112 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[slovak,shorthands=off]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{microtype}
+\bibliographystyle{plainnat}
+\setlength{\emergencystretch}{3em}
+\newcommand{\sat}{S@10}
+
+\title{Viacjazyčné a medzijazykové vyhľadávanie overených tvrdení\\
+\large SemEval-2025 Task~7 -- 2.~etapa}
+\author{Viktor Hančovský, Benjamín Konkoľ, Jakub Spišák, Roman Šafranko}
+\date{5. decembra 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Pre príspevok zo sociálnej siete vyhľadávame zodpovedajúce overené tvrdenia v~tom istom alebo v~inom jazyku. Na lexikálny BM25 a hustý mE5-large z~prvej etapy nadväzujeme váženou fúziou poradí, kombináciou skóre z~viacerých textových variantov a časovým preusporiadaním. Na oficiálnom teste dosahuje vopred zmrazený systém \sat{} $0{,}9177$ v~monolingválnej a $0{,}7123$ v~medzijazykovej úlohe. Testovacie príspevky nemajú číselné časové značky, preto časové preusporiadanie ponechalo poradie RRF. Prínos časového signálu a limity jeho využitia hodnotíme na vývojovej množine.
+\end{abstract}
+
+\section{Úloha a protokol}
+Pre každý príspevok systém vráti zoradené fact-checky. Relevantnosť určujú referenčné páry úlohy SemEval-2025 Task~7 \citep{peng-etal-2025-semeval}. V~monolingválnej úlohe prehľadávame množinu faktických overení priradenú danému jazyku, v~medzijazykovej úlohe je fond spoločný. Vstup na strane príspevku tvorí text a dostupný OCR text, na strane fact-checku overované tvrdenie a titulok. Používame originál (\texttt{orig}), anglický preklad (\texttt{eng}) alebo ich spojenie (\texttt{both}).
+
+\sat{} je podiel príspevkov, pre ktoré sa medzi prvými desiatimi výsledkami nachádza aspoň jeden referenčný fact-check. MRR@10 je priemer prevráteného poradia prvého takého výsledku, s~nulou pri neúspechu. V~monolingválnej úlohe uvádzame makropriemer po jazykoch, v~medzijazykovej úlohe mikropriemer po príspevkoch. Kontrola oficiálnym skórovaním používa \sat{}.
+
+Časové rozdelenia sme odhadli na trénovacích príspevkoch. Varianty a hyperparametre sme vyberali podľa \sat{} na dev, pri rovnosti podľa MRR@10. Schválený zoznam testov bol zapísaný pred testovaním v~\path{docs/final_config.md}. Test porovnáva už existujúce baseline, zmrazenú fúziu bez časového signálu a finálnu fúziu s~časovým krokom. Filtrácia podľa dostupnosti fact-checku v~čase príspevku zostáva samostatnou analýzou na dev.
+
+\section{Vlastný prínos}
+\paragraph{Skóre z~viacerých textových variantov.}
+mE5-large \citep{wang-etal-2024-multilingual-e5} reprezentuje dotaz a dokument samostatne a hodnotí ich kosínusovou podobnosťou. Pri spojení textov v~jednom vstupe môžu originál a preklad súťažiť o~kontextové okno. Samostatné skóre zachováva oba pohľady. Pred vstupom do fúzie priemerujeme v~mono skóre \texttt{orig}, \texttt{eng} a \texttt{both}, v~cross skóre \texttt{orig} a \texttt{eng}. Skúšali sme aj okná nad dlhými príspevkami, čo pomáhalo niektorej časti dlhých mono vstupov, s~malou zmenou na celom dev.
+
+\paragraph{Vážená fúzia BM25 a mE5.}
+Každý track používa dva lexikálne varianty BM25 a jeden hustý rebríček. BM25 môže zachytiť presné zhody výrazov a mien, kým hustý rebríček pokrýva preformulovania. Vážený Reciprocal Rank Fusion \citep{cormack-etal-2009-rrf} kombinuje poradia bez potreby kalibrovať lexikálne a husté skóre na spoločnú škálu:
+\[
+ s_{\mathrm{RRF}}(d)=
+ \sum_{i:\,d\in L_i} \frac{w_i}{k+r_i(d)} .
+\]
+Váha každého BM25 rebríčka je $0{,}3$ a hustého $1$. Konštanta $k$ je v~mono $10$ a v~cross $60$. Pre ďalší krok ponecháme najvyššie hodnotených 100 kandidátov.
+
+\paragraph{Časový signál.}
+Pre kandidáta $d$ je $\Delta t$ rozdiel času príspevku a najstaršieho platného času jeho fact-checku, v~dňoch. V~trénovacích dvojiciach s~dátumom bol pre relevantné páry typický fact-check publikovaný krátko po príspevku. Histogramový model pre každý track porovnáva výskyt časových rozdielov v~referenčných pároch a v~ťažkých negatívach z~mE5. LLR je logaritmus pomeru týchto pravdepodobností pre priehradku $\Delta t$. K skóre RRF normalizovanému najvyšším RRF skóre pre daný príspevok pripočítame $0{,}1$-násobok LLR. Pri chýbajúcom čase je časový príspevok nulový. Fúzia rozhoduje o~kandidátoch a časový krok mení ich poradie.
+
+\section{Experimenty a výsledky}
+\begin{table}[htbp]
+\centering\small
+\caption{Ablácie na dev. MRR je MRR@10. Riadky pre okná, spájanie textových variantov a cross-enkodér predstavujú samostatné experimenty.}
+\label{tab:dev}
+\input{tables/dev.tex}
+\end{table}
+
+Tabuľka~\ref{tab:dev} sleduje celý vývoj systému. Prvá fúzia pomohla v~oboch úlohách. Na medzijazykovom dev samotné priemerovanie \texttt{orig} a \texttt{eng} skóre výrazne zlepšilo mE5. Interpolácia s~cross-enkodérom mierne zvýšila \sat{}, pričom MRR@10 v~oboch úlohách kleslo. Finálny systém preto používa fúziu s~časovým signálom. Dotrénovanie mE5 sa pred zmrazením konfigurácie nedokončilo. Nová fúzia s~LLR je v~mono na úrovni staršej fúzie s~LLR, v~cross má vyššie \sat{} aj MRR@10.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Oficiálny testovací split. Výsledky organizátorov pochádzajú z~ich predikcií a publikované hranice poradia z~tabuliek 8 a 9 \citep{peng-etal-2025-semeval}.}
+\label{tab:test}
+\input{tables/test.tex}
+\end{table}
+
+\input{interpretation.tex}
+
+\section{Výsledky podľa jazykov}
+\begin{table}[htbp]
+\centering\small
+\caption{Monolingválny test. Stĺpce mE5, RRF a RRF + LLR sú \sat{} pre rovnaké príspevky. Posledný stĺpec je MRR@10 finálneho systému.}
+\label{tab:mono}
+\input{tables/monolingual.tex}
+\end{table}
+Oficiálny mono test zahŕňa poľštinu a turečtinu, ktoré v~mono dev neboli dostupné. Oproti mE5 sa najviac zlepšila španielčina (o~$5{,}2$ percentuálneho bodu v~\sat{}), nasledovali nemčina a poľština (obe o~$4{,}8$ bodu). Najnižšie finálne \sat{} mala portugalčina ($0{,}8440$). Turečtina sa oproti mE5 zlepšila z~$0{,}8800$ na $0{,}9000$. Malajčina a thajčina majú menej príspevkov než ostatné jazyky a pri makropriemere dostávajú rovnakú váhu.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Medzijazykový test podľa jazyka príspevku. Jazyk odvodzujeme z~metadát textu a OCR, pričom \texttt{und} znamená neurčený jazyk. Ide o~doplnkový rozklad toho istého mikrohodnotenia.}
+\label{tab:cross}
+\input{tables/crosslingual.tex}
+\end{table}
+Medzijazykový rozklad v~tabuľke~\ref{tab:cross} zoskupuje príspevky podľa automaticky určeného jazyka vstupu. Kandidáti stále pochádzajú zo spoločného fondu. Najväčšie skupiny sú hindčina (\sat{} $0{,}6133$) a angličtina ($0{,}7507$), preto majú výrazný vplyv na mikropriemer. Veľmi malé skupiny môžu zahŕňať aj nepresnú identifikáciu jazyka a jediný príspevok v~nich výrazne mení skóre.
+
+\section{Analýza chýb a limity}
+\begin{table}[htbp]
+\centering\small
+\caption{Počty testovacích príspevkov podľa poradia prvého relevantného kandidáta. Posledné dva stĺpce počítajú zmeny úspechu v~top 10 po pridaní LLR k~RRF.}
+\label{tab:errors}
+\input{tables/failures.tex}
+\end{table}
+Príspevky s~prvým relevantným kandidátom na pozícii 11 až 100 sú kandidátmi na zlepšenie preusporiadania. Pri chybe mimo top 100 musí zlepšenie vzniknúť už pri výbere kandidátov. Pridanie LLR môže relevantný výsledok posunúť do top 10 aj z~nej vytlačiť. Tabuľka~\ref{tab:errors} počíta oba prípady na rovnakých príspevkoch. Tieto počty opisujú miesto zlyhania v~pipeline. Taxonómia S2-6 navyše rozlišuje možné príčiny, napríklad poškodenie prekladu alebo OCR, rozhodujúci údaj mimo kontextového okna, rovnakú tému s~iným tvrdením alebo alternatívny platný fact-check. Pre tento report nemáme dokončenú nezávislú anotáciu ani odhad zhody anotátorov.
+
+Časový signál má uplatnenie pri retrospektívnom párovaní, napríklad pri spätnej kontrole moderátorskej fronty po vydaní nového fact-checku. Pri vyhľadávaní v~čase publikovania príspevku je taký fact-check ešte nedostupný. Dev experiment \href{https://github.com/Mekr0t/FCCR/pull/36}{S2-12} preto odfiltroval neskôr publikované položky a ponechal položky s~neznámym dátumom. Filter pracoval s~uloženou top 100 bez dopĺňania ďalších kandidátov. Prínos LLR z~retrospektívneho dev sa pri tomto filtri nepotvrdil.
+
+Ďalšími limitmi sú závislosť od kvality prekladov a OCR, tvrdý limit kontextu mE5, chýbajúce či nespoľahlivé dátumy a výber variantov na tej istej dev množine. Tabuľkové porovnanie s~leaderboardom vyjadruje číselné porovnanie na rovnakom splite. Systém sme do súťaže neodoslali.
+
+\section{Reprodukovateľnosť}
+Presné príkazy pre oba tracky, závislosti a očakávané výsledky sú v~README. Najprv sa vytvoria predikcie jednotlivých BM25 a mE5 vstupov, potom fúzia RRF a preusporiadanie s~fixným priorom \path{results/temporal/llr_prior.json}. Pri reprodukcii sa používajú zmrazené YAML-y a oficiálne dáta získané cez Zenodo. Predikcie a cache zostávajú lokálne. \path{results/results.md} eviduje behy a \path{results/<run>/metrics.json} obsahuje uložené metriky. Tabuľky znovu vytvorí \path{scripts/make_report_tables.py} s~voľbou \texttt{--stage2}. PDF sa zostaví spustením \texttt{tectonic main.tex} v~\path{report/stage2/}.
+
+\bibliography{../../docs/references}
+\clearpage
+\appendix
+\input{appendix_ai.tex}
+\end{document}

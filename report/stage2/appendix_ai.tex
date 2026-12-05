@@ -1,0 +1,12 @@
+\section{Použitie LLM a AI nástrojov}
+\label{app:ai}
+Úplný priebežný denník v~\href{https://github.com/Mekr0t/FCCR/blob/stage2/docs/llm_usage.md}{\path{docs/llm_usage.md}} zachováva modely, jednotlivé zadania, použité výstupy a spôsob kontroly. Záznamy prvej etapy zostávajú v~prílohe jej reportu. Nasleduje prehľad použitia nástrojov pri príprave druhej etapy.
+
+\paragraph{Návrh a implementácia experimentov (záznamy 27--31 a 36).}
+Claude Code (Claude Opus 5.5, v~denníku sú uvedené aj modely pomocných relácií) pomohol pripraviť taxonómiu chýb a rozdelenie dev, implementovať vážené RRF, porovnať textové varianty a spracovanie dlhých vstupov, odhadnúť a vyhodnotiť časový prior, pripraviť cross-enkodér a spresniť zadania tímu. Použité výstupy zahŕňali kód, konfigurácie, testy a experimentálne súhrny. Denník uvádza kontroly výpočtov, reprodukciu dev a porovnanie s~oficiálnym skórovaním tam, kde prebehli.
+
+\paragraph{Kontroly a integrácia (záznamy 32--35, 39, 42 a 45--48).}
+Zadania zahŕňali zapracovanie pripomienok k~výberu vzorky, validácii vstupov, dĺžke okien, poradiu kandidátov a konzistentnosti uložených skóre, riešenie integračných konfliktov a prípravu finálneho dev výberu. Zmeny sa kontrolovali príslušnými testami a porovnaním konfigurácií alebo výstupov s~repozitárovými výsledkami. Pri zmrazení konfigurácie Claude pripravil sweepy a dokumentáciu. Podľa denníka dev úlohy spúšťal člen tímu.
+
+\paragraph{Finálny test a report (záznam 53).}
+Jakub Spišák požiadal Codex (rodina GPT-6) o~plán pre issue \#16 a potom o~realizáciu podľa pravidiel FCCR, na samostatnej vetve, s~jeho identitou v~commitoch a s~lokálnym odovzdaním. Codex porovnal testovacie konfigurácie s~dev verziami, spustil schválené behy, vytvoril tabuľky a pripravil slovenský report a README. Kontrola zahŕňala pytest, oficiálny scorer, porovnanie uložených poradí, kontrolu dostupnosti dátumov a zostavenie PDF.
