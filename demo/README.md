@@ -74,8 +74,7 @@ Free CPU Space (2 vCPU, 16 GB). Replace `<user>` with your HF user or organisati
 6. **Post-deploy checks** (URL is `https://<user>-fccr-demo.hf.space`):
    - the page loads (also inside the Space page on huggingface.co) and a search returns 10 results; the feedback link appears;
    - `curl -i "<url>/api/search?q=ab"` returns `422`, and the response has the security headers;
-   - 25 quick requests, e.g. `for i in $(seq 25); do curl -s -o /dev/null -w "%{http_code}
-" "<url>/api/search?q=test+claim"; done`, return some `429` (if none do, the proxy's `X-Forwarded-For` is not what `DEMO_TRUST_PROXY` assumes: then every client may share one key or the key is wrong; check before announcing the link);
+   - 25 quick requests, e.g. `for i in $(seq 25); do curl -s -o /dev/null -w "%{http_code} " "<url>/api/search?q=test+claim"; done; echo`, return some `429` (if none do, the proxy's `X-Forwarded-For` is not what `DEMO_TRUST_PROXY` assumes: then every client may share one key or the key is wrong; check before announcing the link);
    - `hf spaces logs <user>/fccr-demo` contains no query text and no IP addresses.
 7. **Takedown after grading**: `hf repos delete <user>/fccr-demo --repo-type space` and `hf repos delete <user>/fccr-demo-data --repo-type dataset`, revoke the read token on huggingface.co/settings/tokens, and note the date in issue #13.
 

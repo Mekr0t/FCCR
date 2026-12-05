@@ -86,7 +86,7 @@ def main(argv=None) -> int:
     out = stage(args.out, args.title)
     files = sum(1 for p in out.rglob("*") if p.is_file())
     print(f"staged {files} files in {out}")
-    print("next (after `hf auth login` and `hf repo create <user>/fccr-demo --repo-type space --space-sdk docker`):")
+    print("next (after `hf auth login` and `hf repos create <user>/fccr-demo --repo-type space --space-sdk docker`):")
     print(f'  hf upload <user>/fccr-demo "{out}" . --repo-type space')
     return 0
 
