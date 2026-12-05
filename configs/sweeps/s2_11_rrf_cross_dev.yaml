@@ -1,0 +1,21 @@
+# S2-11 (issue #26), stage 1: RRF with the improved S2-4 dense run (crosslingual, dev only).
+# Expanded by scripts/run_fusion.py --sweep into configs/rrf_cross_dev_C_*.yaml.
+# Same BM25 members as S2-1 set B (the best fusion so far, rrf_cross_dev_B_k30_wb0.5: S@10 0.6504);
+# dense_cross_dev_eng is replaced by dense_cross_dev_origeng_mean. Small grid around the S2-1 best (k 30, BM25 weight 0.5).
+name_prefix: rrf_cross_dev
+base:
+  data_dir: data/raw/semeval2025_task7_data/train_dev_sets
+  track: crosslingual
+  eval_split: dev
+  k: 10
+  top_n: 100
+ks: [10, 30, 60]
+bm25_weights: [0.3, 0.5, 1.0]
+input_sets:
+  C:
+    label: "bm25eng+bm25both+e5origengmean"
+    model_label: "RRF(bm25+bm25both+mE5 orig+eng)"
+    members:
+      - {run: bm25_cross_dev_eng_stem_stop, kind: bm25}
+      - {run: bm25_cross_dev_both_stem_stop_thai, kind: bm25}
+      - {run: dense_cross_dev_origeng_mean, kind: dense}

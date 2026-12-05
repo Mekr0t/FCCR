@@ -1,0 +1,54 @@
+{
+  "run_name": "temporal_cross_dev_rrfC_llr_l0.1",
+  "model": "RRF C + temporal",
+  "model_id": "temporal-rescore",
+  "text_variant": "rrfC+llr",
+  "pool": "all",
+  "split": "dev",
+  "track": "crosslingual",
+  "base_run": "rrf_cross_dev_C_k60_wb0.3",
+  "feature": "llr",
+  "lam": 0.1,
+  "tau": null,
+  "base_headline_s_at_10": 0.6884057971014492,
+  "base_headline_mrr_at_10": 0.4424250920174833,
+  "headline_s_at_10": 0.7373188405797102,
+  "headline_mrr_at_10": 0.5114827754773408,
+  "headline_note": "monolingual: mean over languages; crosslingual: micro over posts",
+  "candidate_recall": {
+    "s_at_20": 0.7717391304347826,
+    "s_at_50": 0.7934782608695652,
+    "s_at_100": 0.8061594202898551
+  },
+  "metrics": {
+    "k": 10,
+    "s_at_k": 0.7373188405797102,
+    "mrr": 0.5114827754773408,
+    "n_posts": 552,
+    "per_language": {
+      "cross": {
+        "s_at_k": 0.7373188405797102,
+        "mrr": 0.5114827754773408,
+        "n": 552
+      }
+    },
+    "macro_avg_s_at_k": 0.7373188405797102,
+    "macro_mrr": 0.5114827754773408
+  },
+  "timing": {
+    "rescore_s": 0.029163837432861328
+  },
+  "config": {
+    "run_name": "temporal_cross_dev_rrfC_llr_l0.1",
+    "data_dir": "data/raw/semeval2025_task7_data/train_dev_sets",
+    "eval_split": "dev",
+    "k": 10,
+    "top_n": 100,
+    "track": "crosslingual",
+    "base_run": "rrf_cross_dev_C_k60_wb0.3",
+    "model_label": "RRF C + temporal",
+    "text_variant": "rrfC+llr",
+    "feature": "llr",
+    "lam": 0.1
+  }
+}

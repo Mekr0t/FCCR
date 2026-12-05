@@ -1,0 +1,115 @@
+{
+  "run_name": "rrf_mono_dev_D_k60_wb0.5",
+  "model": "RRF(bm25+bm25eng+mE5 orig+eng+both)",
+  "model_id": "rrf",
+  "text_variant": "bm25both+bm25eng+e5origengboth",
+  "pool": "per-language",
+  "split": "dev",
+  "track": "monolingual",
+  "inputs": [
+    {
+      "run": "bm25_mono_dev_both_stem_stop_thai",
+      "weight": 0.5
+    },
+    {
+      "run": "bm25_mono_dev_eng_stem_stop",
+      "weight": 0.5
+    },
+    {
+      "run": "dense_mono_dev_origeng_both_mean",
+      "weight": 1.0
+    }
+  ],
+  "weights": [
+    0.5,
+    0.5,
+    1.0
+  ],
+  "rrf_k": 60,
+  "headline_s_at_10": 0.8740864222916019,
+  "headline_mrr_at_10": 0.6540795879796518,
+  "headline_note": "monolingual: mean over languages; crosslingual: micro over posts",
+  "candidate_recall": {
+    "s_at_20": 0.908458663917392,
+    "s_at_50": 0.9345950124374616,
+    "s_at_100": 0.9505869961222608
+  },
+  "metrics": {
+    "k": 10,
+    "s_at_k": 0.8588048651507139,
+    "mrr": 0.6234129082621943,
+    "n_posts": 1891,
+    "per_language": {
+      "ara": {
+        "s_at_k": 0.8846153846153846,
+        "mrr": 0.6614977614977615,
+        "n": 78
+      },
+      "deu": {
+        "s_at_k": 0.8554216867469879,
+        "mrr": 0.607845668387837,
+        "n": 83
+      },
+      "eng": {
+        "s_at_k": 0.7719665271966527,
+        "mrr": 0.4911951251909411,
+        "n": 478
+      },
+      "fra": {
+        "s_at_k": 0.8776595744680851,
+        "mrr": 0.7739636102668018,
+        "n": 188
+      },
+      "msa": {
+        "s_at_k": 0.8857142857142857,
+        "mrr": 0.5621655328798186,
+        "n": 105
+      },
+      "por": {
+        "s_at_k": 0.8576158940397351,
+        "mrr": 0.5532021969935876,
+        "n": 302
+      },
+      "spa": {
+        "s_at_k": 0.9073170731707317,
+        "mrr": 0.7049890308426894,
+        "n": 615
+      },
+      "tha": {
+        "s_at_k": 0.9523809523809523,
+        "mrr": 0.8777777777777778,
+        "n": 42
+      }
+    },
+    "macro_avg_s_at_k": 0.8740864222916019,
+    "macro_mrr": 0.6540795879796518
+  },
+  "timing": {
+    "fuse_s": 0.16282391548156738
+  },
+  "config": {
+    "run_name": "rrf_mono_dev_D_k60_wb0.5",
+    "data_dir": "data/raw/semeval2025_task7_data/train_dev_sets",
+    "track": "monolingual",
+    "eval_split": "dev",
+    "k": 10,
+    "top_n": 100,
+    "text_variant": "bm25both+bm25eng+e5origengboth",
+    "model_label": "RRF(bm25+bm25eng+mE5 orig+eng+both)",
+    "inputs": [
+      {
+        "run": "bm25_mono_dev_both_stem_stop_thai",
+        "weight": 0.5
+      },
+      {
+        "run": "bm25_mono_dev_eng_stem_stop",
+        "weight": 0.5
+      },
+      {
+        "run": "dense_mono_dev_origeng_both_mean",
+        "weight": 1.0
+      }
+    ],
+    "rrf_k": 60
+  }
+}

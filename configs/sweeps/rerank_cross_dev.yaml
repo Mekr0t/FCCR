@@ -1,0 +1,23 @@
+# S2-3 (issue #9): cross-encoder reranking of the best S2-1 fusion run, dev only.
+# Expanded by: scripts/run_rerank.py --sweep configs/sweeps/rerank_cross_dev.yaml [--write-configs]
+# One run per (text_variant, N, method); the largest N runs first and fills the pair-score cache.
+name_prefix: rerank_cross_dev
+text_variants: [eng]
+ns: [20, 50, 100]
+methods:
+  - {method: ce}
+  - {method: rrf, rrf_k: 60, w_ce: 1.0, w_fusion: 1.0}
+  - {method: interp, alpha: 0.3}
+  - {method: interp, alpha: 0.5}
+  - {method: interp, alpha: 0.7}
+base:
+  data_dir: data/raw/semeval2025_task7_data/train_dev_sets
+  track: crosslingual
+  eval_split: dev
+  candidates: rrf_cross_dev_B_k30_wb0.5
+  model: BAAI/bge-reranker-v2-m3
+  model_label: bge-reranker-v2-m3
+  max_length: 512
+  batch_size: 16
+  k: 10
+  top_n: 100
