@@ -5,6 +5,8 @@ pytest==9.1.1
 PyYAML==6.0.3
 rank-bm25==0.2.2
 scipy==1.18.1
+# figures for the stage-2 report (scripts/make_figures.py)
+matplotlib==3.11.2
 # torch must come from the CUDA 12.8 index (RTX 50-series / Blackwell sm_120 needs cu128 wheels):
 #   pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
 torch==2.11.0+cu128
