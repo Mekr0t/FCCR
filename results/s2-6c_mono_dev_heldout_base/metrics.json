@@ -1,0 +1,62 @@
+{
+  "run_name": "s2-6c_mono_dev_heldout_base",
+  "split": "dev held-out half",
+  "track": "monolingual",
+  "headline_s_at_10": 0.9254513232743109,
+  "headline_mrr_at_10": 0.7173531564467585,
+  "headline_note": "monolingual: mean over languages; crosslingual: micro over posts",
+  "n_posts": 944,
+  "metrics": {
+    "k": 10,
+    "s_at_k": 0.9205508474576272,
+    "mrr": 0.6952263249932742,
+    "n_posts": 944,
+    "per_language": {
+      "ara": {
+        "s_at_k": 0.9487179487179487,
+        "mrr": 0.7425213675213674,
+        "n": 39
+      },
+      "deu": {
+        "s_at_k": 0.9024390243902439,
+        "mrr": 0.6695121951219511,
+        "n": 41
+      },
+      "eng": {
+        "s_at_k": 0.8744769874476988,
+        "mrr": 0.570923822806668,
+        "n": 239
+      },
+      "fra": {
+        "s_at_k": 0.9574468085106383,
+        "mrr": 0.8293144208037825,
+        "n": 94
+      },
+      "msa": {
+        "s_at_k": 0.9230769230769231,
+        "mrr": 0.6258241758241758,
+        "n": 52
+      },
+      "por": {
+        "s_at_k": 0.8874172185430463,
+        "mrr": 0.6429517502365185,
+        "n": 151
+      },
+      "spa": {
+        "s_at_k": 0.9576547231270358,
+        "mrr": 0.772856884338969,
+        "n": 307
+      },
+      "tha": {
+        "s_at_k": 0.9523809523809523,
+        "mrr": 0.8849206349206349,
+        "n": 21
+      }
+    },
+    "macro_avg_s_at_k": 0.9254513232743109,
+    "macro_mrr": 0.7173531564467585
+  },
+  "base_run": "temporal_mono_dev_rrfD_llr_l0.1",
+  "fix": null,
+  "model": "BAAI/bge-reranker-v2-m3"
+}
