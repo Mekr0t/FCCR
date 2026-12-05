@@ -1,0 +1,11 @@
+run_name: temporal_cross_dev_rrfC_llr_l1
+data_dir: data/raw/semeval2025_task7_data/train_dev_sets
+eval_split: dev
+k: 10
+top_n: 100
+track: crosslingual
+base_run: rrf_cross_dev_C_k60_wb0.3
+model_label: RRF C + temporal
+text_variant: rrfC+llr
+feature: llr
+lam: 1.0

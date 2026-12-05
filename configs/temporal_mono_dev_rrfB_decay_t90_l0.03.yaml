@@ -1,0 +1,12 @@
+run_name: temporal_mono_dev_rrfB_decay_t90_l0.03
+data_dir: data/raw/semeval2025_task7_data/train_dev_sets
+eval_split: dev
+k: 10
+top_n: 100
+track: monolingual
+base_run: rrf_mono_dev_B_k10_wb0.3
+model_label: RRF B + temporal
+text_variant: rrfB+decay90
+feature: decay
+lam: 0.03
+tau: 90.0
