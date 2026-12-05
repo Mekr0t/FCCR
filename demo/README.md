@@ -22,9 +22,20 @@ cd demo/frontend && npm ci && npm run dev
 cd demo/frontend && npm ci && npm run build
 ```
 
-Optional: `VITE_FEEDBACK_URL=<form url> npm run build` shows a "Dať spätnú väzbu" link in the footer.
+Optional: set `FEEDBACK_URL=<https form url>` when starting the backend; the frontend reads it from `/api/config` at runtime and shows a "Dať spätnú väzbu" link in the footer (nothing is shown when it is unset or not an http(s) URL). `VITE_FEEDBACK_URL` at build time still works as a fallback.
 
-API: `GET /api/health`, `GET /api/search?q=...&k=10&lang=` (`q` 3 to 1000 characters after stripping, `k` at most 20, `lang` filters by fact-check language).
+API: `GET /api/health`, `GET /api/config` (`feedback_url`, `n`, `model`), `GET /api/search?q=...&k=10&lang=` (`q` 3 to 1000 characters after stripping, `k` at most 20, `lang` filters by fact-check language).
+
+## Abuse protection (`demo/backend/guard.py`)
+
+| Variable | Default | Effect |
+|---|---|---|
+| `DEMO_MAX_CONCURRENT` | 2 | searches running at once |
+| `DEMO_MAX_QUEUE` | 8 | searches waiting for a slot; beyond that `503` + `Retry-After` (a waiting search gives up after 30 s with 503) |
+| `DEMO_RATE_PER_MIN` | 20 | `/api/search` requests per client per 60 s (sliding window); beyond that `429` + `Retry-After` |
+| `DEMO_TRUST_PROXY` | unset | `1`: the client is the right-most `X-Forwarded-For` entry (appended by the trusted proxy; earlier entries are client-controlled); otherwise the TCP peer. Set in the Space Dockerfile by `prepare_space.py` |
+
+Limitations: counters are in memory in a single process, so they reset on restart and do not work across several workers; the limiter keeps at most 10,000 clients (stale ones evicted first, then the least recently used), stored only as salted hashes; clients behind one NAT share a budget; whether HF's proxy appends the real client address as the last `X-Forwarded-For` entry should be checked after deployment (see the checks below). Query text and IP addresses are never logged. All responses carry `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and a `Content-Security-Policy` (self scripts and styles only, no inline scripts). Framing is controlled by CSP `frame-ancestors 'self' https://huggingface.co https://*.hf.space` instead of `X-Frame-Options: DENY`, because Hugging Face shows Spaces inside an iframe on huggingface.co.
 
 ## Docker
 
@@ -38,20 +49,34 @@ docker run --rm -p 7860:7860 \
 
 The mounted HF cache avoids downloading the model (about 2.2 GB) on each start; without it the container downloads it on first start. `--build-arg PRELOAD_MODEL=1` bakes the model into the image instead. The image contains no data. Needs about 4.5 GB of RAM (measured RSS on CPU).
 
-## Planned deployment (instructions only, not done yet)
+## Deployment as a Hugging Face Docker Space
 
-Hugging Face Docker Space (free CPU: 2 vCPU, 16 GB):
+Free CPU Space (2 vCPU, 16 GB). Replace `<user>` with your HF user or organisation. The `hf` commands were checked against `hf --help` of huggingface_hub 1.33 (`hf repo create` still works but is deprecated in favour of `hf repos create`).
 
-1. Create a **private dataset repo** and upload only the four files of `cache/demo/` (`emb.npy`, `ids.npy`, `meta.jsonl`, `manifest.json`).
-2. Create a Space with SDK Docker. Its repo needs `Dockerfile` (a copy of `demo/Dockerfile`) at the root, the `demo/` folder, `Dockerfile.dockerignore`, and a `README.md` starting with:
-   ```yaml
-   ---
-   title: Vyhľadávanie overených tvrdení
-   sdk: docker
-   app_port: 7860
-   ---
+1. **Log in** in your own terminal (never paste tokens into chats or commits): `hf auth login`, then `hf auth whoami`.
+2. **Private dataset repo with the text-free assets** (`cache/demo/`: `emb.npy`, `ids.npy`, `meta.jsonl`, `manifest.json`):
+   ```bash
+   hf repos create <user>/fccr-demo-data --repo-type dataset --private
+   hf upload <user>/fccr-demo-data cache/demo . --repo-type dataset
    ```
-3. Space secrets: `HF_TOKEN` (read access to the dataset repo) and `DEMO_DATA_REPO=<user>/<repo>`. Optional variable `VITE_FEEDBACK_URL` (build arg) for the feedback form.
-4. Takedown after grading: delete the Space and the dataset repo and note the date (issue #13).
+3. **Space repo**: `hf repos create <user>/fccr-demo --repo-type space --space-sdk docker`
+4. **Stage and upload the Space folder** (outside the git repository; the script refuses a non-empty folder or one inside a repo):
+   ```bash
+   python demo/prepare_space.py --out <tmp>/space
+   hf upload <user>/fccr-demo <tmp>/space . --repo-type space
+   ```
+   The staged folder has `Dockerfile` (copy of `demo/Dockerfile` plus `ENV DEMO_TRUST_PROXY=1`), `Dockerfile.dockerignore`, `README.md` with the Space header (`sdk: docker`, `app_port: 7860`), and `demo/` without `node_modules` and `dist`. The Space build context is the repo root, so the `COPY demo/...` lines work unchanged.
+5. **Space settings** (Settings, "Variables and secrets"; the build then runs and the Space starts):
+   - secret `HF_TOKEN`: a **separate fine-grained token with READ access only, scoped to the dataset repo** `<user>/fccr-demo-data` (not your login token). Create it on huggingface.co/settings/tokens and paste it in the web form, not on a command line.
+   - variable `DEMO_DATA_REPO` = `<user>/fccr-demo-data`
+   - variable `FEEDBACK_URL` = the feedback form URL (https). Variables can also be set with `hf spaces variables add <user>/fccr-demo -e DEMO_DATA_REPO=<user>/fccr-demo-data -e FEEDBACK_URL=<url>`.
+   - optional: `DEMO_RATE_PER_MIN`, `DEMO_MAX_CONCURRENT`, `DEMO_MAX_QUEUE`.
+6. **Post-deploy checks** (URL is `https://<user>-fccr-demo.hf.space`):
+   - the page loads (also inside the Space page on huggingface.co) and a search returns 10 results; the feedback link appears;
+   - `curl -i "<url>/api/search?q=ab"` returns `422`, and the response has the security headers;
+   - 25 quick requests, e.g. `for i in $(seq 25); do curl -s -o /dev/null -w "%{http_code}
+" "<url>/api/search?q=test+claim"; done`, return some `429` (if none do, the proxy's `X-Forwarded-For` is not what `DEMO_TRUST_PROXY` assumes: then every client may share one key or the key is wrong; check before announcing the link);
+   - `hf spaces logs <user>/fccr-demo` contains no query text and no IP addresses.
+7. **Takedown after grading**: `hf repos delete <user>/fccr-demo --repo-type space` and `hf repos delete <user>/fccr-demo-data --repo-type dataset`, revoke the read token on huggingface.co/settings/tokens, and note the date in issue #13.
 
-The download path (`huggingface_hub.snapshot_download`, `repo_type="dataset"`) is implemented in `demo/backend/app.py` but has not been run.
+The download path (`huggingface_hub.snapshot_download`, `repo_type="dataset"`) is implemented in `demo/backend/app.py` but has not been run against the Hub yet.
