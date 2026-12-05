@@ -1,0 +1,36 @@
+# S2-11 (issue #26), stage 1: RRF with the improved S2-4 dense runs (monolingual, dev only).
+# Expanded by scripts/run_fusion.py --sweep into configs/rrf_mono_dev_{C,D,E}_*.yaml.
+# Same BM25 members as S2-1 set B (the best fusion so far, rrf_mono_dev_B_k10_wb0.3: S@10 0.8833);
+# only the dense member changes. Small grid around the S2-1 best (k 10, BM25 weight 0.3).
+name_prefix: rrf_mono_dev
+base:
+  data_dir: data/raw/semeval2025_task7_data/train_dev_sets
+  track: monolingual
+  eval_split: dev
+  k: 10
+  top_n: 100
+ks: [10, 30, 60]
+bm25_weights: [0.3, 0.5, 1.0]
+input_sets:
+  C:
+    label: "bm25both+bm25eng+e5chunkmax"
+    model_label: "RRF(bm25+bm25eng+mE5 chunkmax)"
+    members:
+      - {run: bm25_mono_dev_both_stem_stop_thai, kind: bm25}
+      - {run: bm25_mono_dev_eng_stem_stop, kind: bm25}
+      - {run: dense_mono_dev_both_chunkmax, kind: dense}
+  D:
+    label: "bm25both+bm25eng+e5origengboth"
+    model_label: "RRF(bm25+bm25eng+mE5 orig+eng+both)"
+    members:
+      - {run: bm25_mono_dev_both_stem_stop_thai, kind: bm25}
+      - {run: bm25_mono_dev_eng_stem_stop, kind: bm25}
+      - {run: dense_mono_dev_origeng_both_mean, kind: dense}
+  E:
+    label: "bm25both+bm25eng+e5chunkmax+e5origengboth"
+    model_label: "RRF(bm25+bm25eng+2x mE5)"
+    members:
+      - {run: bm25_mono_dev_both_stem_stop_thai, kind: bm25}
+      - {run: bm25_mono_dev_eng_stem_stop, kind: bm25}
+      - {run: dense_mono_dev_both_chunkmax, kind: dense}
+      - {run: dense_mono_dev_origeng_both_mean, kind: dense}
