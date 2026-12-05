@@ -44,17 +44,31 @@ Full rules: **[CONTRIBUTING.md](CONTRIBUTING.md)**. Read them before your first 
 
 Install Python 3.13 first; on Windows, `py -3.13 --version` must find that runtime before creating the environment. If it fails with `No suitable Python runtime found`, install Python 3.13 from python.org or with `winget install Python.Python.3.13`, open a new terminal, and re-check with `py -3.13 --version` (`py -0` lists the runtimes the launcher sees).
 
+If `py` is not recognised at all (for example, Python was installed with winget or from the Microsoft Store and the launcher is not on the PATH of your terminal), skip the launcher and use one of these:
+
+- `python --version` shows 3.13: run `python -m venv .venv`.
+- Otherwise, call the 3.13 interpreter by its full path, for example (the exact folder depends on how Python was installed):
+  `"C:\Users\<you>\AppData\Local\Programs\Python\Python313\python.exe" -m venv .venv`
+
 ```bash
-py -3.13 -m venv .venv            # Windows (python3.13 -m venv .venv elsewhere)
+py -3.13 -m venv .venv            # Windows (python3.13 -m venv .venv elsewhere; see the fallbacks above)
 .venv\Scripts\activate            # source .venv/bin/activate on Linux/macOS
 pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128   # CUDA 12.8 wheels (RTX 50-series / Blackwell needs cu128)
 pip install -r requirements.txt   # torch line is already satisfied; the rest comes from PyPI
 ```
 
+On first activation in PowerShell, Windows may ask "Do you want to run software from this untrusted publisher?" for the venv's scripts. Answering **A** (Always run) once is expected; you should not need to repeat it.
+
 Dense retrieval needs a CUDA GPU (developed on an RTX 5070 laptop, 8 GB). Check the install with
 `python -c "import torch; a=torch.randn(512,512,device='cuda'); print((a@a).sum())"` (an error mentioning
 "no kernel image" means a wheel without sm_120 support). The first dense run downloads
 `intfloat/multilingual-e5-large` (~2.2 GB) from the Hugging Face hub; embeddings are cached in `cache/` (gitignored).
+
+Some warnings are expected and harmless. Their presence does not mean the run failed:
+
+- The Hugging Face cache warns that symlinks are not supported on Windows. No action is needed.
+- Hugging Face warns about unauthenticated requests to the Hub. No action is needed for the public models used here.
+- `Token indices sequence length is longer than the specified maximum sequence length`: long posts and fact-checks are truncated to 512 tokens, as in the reported runs.
 BM25 runs need only a CPU.
 
 ### Data layout
@@ -143,6 +157,12 @@ Invoke each as `python scripts/<runner> --config configs/<name>.yaml` and add `-
 | `temporal_mono_test_rrfD_llr_l0.1` | 0.9325 | 0.7924 |
 | `rrf_cross_test_C_k60_wb0.3` | 0.7123 | 0.4062 |
 | `temporal_cross_test_rrfC_llr_l0.1` | 0.7608 | 0.4660 |
+
+**Tolerance.** BM25 runs are deterministic and should match exactly. Dense, fusion and temporal runs should match within ±0.005 S@10 because of GPU/driver numerics.
+
+**Indicative timings.** Measured on an RTX 3070 Ti Laptop (8 GB) in an independent reproduction: dense mono ≈ 31 min (cold embedding cache), dense cross ≈ 1.6 min, each BM25 run 11–63 s, fusion and temporal under a second. Your times will differ with hardware and cache state.
+
+An independent reproduction (outside the team, 5 Dec 2026, RTX 3070 Ti Laptop) matched all four final configurations within tolerance; see [`docs/reproducibility/stage2_2026-12-05.md`](docs/reproducibility/stage2_2026-12-05.md) for the results, environment and snags.
 
 Verify each saved ranking with `python scripts/score_official.py --track <monolingual|crosslingual> --split-dir data/raw/semeval2025_task7_data/test_set --pred results/<name>/predictions.json`. Run `python scripts/make_report_tables.py --stage2` from the repository root to regenerate the Stage-2 tables and aggregate diagnostics from the original-name results, local saved rankings and the official data.
 
