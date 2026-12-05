@@ -19,3 +19,6 @@ safetensors==0.8.0
 PyStemmer==3.1.0
 pythainlp==5.4.0
 stopwordsiso==0.7.1
+# public demo backend (demo/backend, issue #13)
+fastapi==0.165.2
+uvicorn==0.55.0
