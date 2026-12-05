@@ -74,3 +74,8 @@ Run once each, in this order, with `--allow-test`, after the team has agreed on 
 No other configuration is run on test. Any change to this list needs a dated note here first.
 
 **2026-12-04 decision:** The S2-12 deployment-style filter stays dev-only and is used in the report to qualify the retrospective results. The test split is reserved for the retrospective runs listed above.
+
+**2026-12-05 correction:** The initial test runner ignored the offset-aware timestamp strings in the post
+instances. After correcting the parser, repeat only the two frozen LLR runs in step 3. Reuse the saved
+RRF rankings and scores, the same train-fitted prior, and the same weight. The original date window and
+the list of test configurations stay fixed.

@@ -22,6 +22,7 @@ import argparse
 import json
 import os
 import sys
+import warnings
 from pathlib import Path
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -29,7 +30,7 @@ sys.path.insert(0, ROOT)
 
 from src.data import eval_units, load_reference, load_split, post_language  # noqa: E402
 from src.evaluate import evaluate  # noqa: E402
-from src.temporal import TS_MAX, instance_timestamps, times_from_frame  # noqa: E402
+from src.temporal import TS_MAX, TS_MIN, instance_timestamps, times_from_frame  # noqa: E402
 
 RAW_DIR = os.path.join(ROOT, "data", "raw", "semeval2025_task7_data")
 TEST_DIR = os.path.join(RAW_DIR, "test_set")
@@ -278,6 +279,32 @@ STAGE2_RUNS = {
 }
 
 
+def _post_timestamp_diagnostics(instances, track):
+    valid = outside_window = without_parseable = with_text = unparseable_with_text = 0
+    for cell in instances:
+        has_text = isinstance(cell, (list, tuple)) and any(
+            isinstance(item, (list, tuple)) and item and isinstance(item[0], str) and item[0].strip()
+            for item in cell
+        )
+        timestamps = instance_timestamps(cell, lo=-float("inf"), hi=float("inf"))
+        with_text += has_text
+        if not timestamps:
+            without_parseable += 1
+            unparseable_with_text += has_text
+        elif any(TS_MIN <= t <= TS_MAX for t in timestamps):
+            valid += 1
+        else:
+            outside_window += 1
+    if with_text and unparseable_with_text == with_text:
+        warnings.warn(f"{track}: no timestamps parsed for any of the {with_text} posts with timestamp text",
+                      RuntimeWarning, stacklevel=2)
+    return {
+        "valid": valid, "outside_valid_window": outside_window,
+        "without_parseable_timestamp": without_parseable, "with_text_timestamp": with_text,
+        "with_unparseable_timestamp_text": unparseable_with_text,
+    }
+
+
 def _stage2_diagnostics(results_dir):
     posts, fact_checks, _, _ = load_split(TEST_DIR)
     cross = {}
@@ -313,13 +340,7 @@ def _stage2_diagnostics(results_dir):
             "rankings_changed": sum(fused[p] != reranked[p] for p in gold),
         }
         selected = posts.loc[[int(p) for p in gold]]
-        timestamps = [instance_timestamps(value, lo=0.0, hi=float("inf"))
-                      for value in selected["instances"]]
-        failures[track]["post_timestamps"] = {
-            "valid": sum(value is not None for value in times_from_frame(selected).values()),
-            "only_after_upper_bound": sum(bool(ts) and min(ts) > TS_MAX for ts in timestamps),
-            "without_numeric_timestamp": sum(not ts for ts in timestamps),
-        }
+        failures[track]["post_timestamps"] = _post_timestamp_diagnostics(selected["instances"], track)
         if track == "monolingual":
             mono = {key: load_run(results_dir, name)["metrics"]["per_language"]
                     for key, name in (("baseline", baseline), ("fusion", fusion), ("final", final))}

@@ -28,7 +28,7 @@
 \maketitle
 
 \begin{abstract}
-Pre príspevok zo sociálnej siete vyhľadávame zodpovedajúce overené tvrdenia v~tom istom alebo v~inom jazyku. Na lexikálny BM25 a hustý mE5-large z~prvej etapy nadväzujeme váženou fúziou poradí, kombináciou skóre z~viacerých textových variantov a časovým preusporiadaním. Na oficiálnom teste dosahuje vopred zmrazený systém \sat{} $0{,}9177$ v~monolingválnej a $0{,}7123$ v~medzijazykovej úlohe. Testovacie príspevky nemajú číselné časové značky, preto časové preusporiadanie ponechalo poradie RRF. Prínos časového signálu a limity jeho využitia hodnotíme na vývojovej množine.
+Pre príspevok zo sociálnej siete vyhľadávame zodpovedajúce overené tvrdenia v~tom istom alebo v~inom jazyku. Na lexikálny BM25 a hustý mE5-large z~prvej etapy nadväzujeme váženou fúziou poradí, kombináciou skóre z~viacerých textových variantov a časovým preusporiadaním. Po oprave načítania časových značiek dosahuje zmrazený systém na oficiálnom teste \sat{} $0{,}9325$ v~monolingválnej a $0{,}7608$ v~medzijazykovej úlohe. Časové preusporiadanie zvyšuje \sat{} v~oboch úlohách pri retrospektívnom párovaní. Obmedzenie na overenia dostupné v~čase príspevku hodnotíme na vývojovej množine.
 \end{abstract}
 
 \section{Úloha a protokol}
@@ -79,7 +79,7 @@ Tabuľka~\ref{tab:dev} sleduje celý vývoj systému. Prvá fúzia pomohla v~obo
 \label{tab:mono}
 \input{tables/monolingual.tex}
 \end{table}
-Oficiálny mono test zahŕňa poľštinu a turečtinu, ktoré v~mono dev neboli dostupné. Oproti mE5 sa najviac zlepšila španielčina (o~$5{,}2$ percentuálneho bodu v~\sat{}), nasledovali nemčina a poľština (obe o~$4{,}8$ bodu). Najnižšie finálne \sat{} mala portugalčina ($0{,}8440$). Turečtina sa oproti mE5 zlepšila z~$0{,}8800$ na $0{,}9000$. Malajčina a thajčina majú menej príspevkov než ostatné jazyky a pri makropriemere dostávajú rovnakú váhu.
+Oficiálny mono test zahŕňa poľštinu a turečtinu, ktoré v~mono dev neboli dostupné. Oproti mE5 sa najviac zlepšila poľština (o~$8{,}0$ percentuálneho bodu v~\sat{}), nasledovali nemčina (o~$7{,}2$ bodu) a španielčina (o~$6{,}2$ bodu). Najnižšie finálne \sat{} mala portugalčina ($0{,}8620$). Turečtina sa oproti mE5 zlepšila z~$0{,}8800$ na $0{,}9200$. Malajčina a thajčina majú menej príspevkov než ostatné jazyky a pri makropriemere dostávajú rovnakú váhu.
 
 \begin{table}[htbp]
 \centering\small
@@ -87,7 +87,7 @@ Oficiálny mono test zahŕňa poľštinu a turečtinu, ktoré v~mono dev neboli 
 \label{tab:cross}
 \input{tables/crosslingual.tex}
 \end{table}
-Medzijazykový rozklad v~tabuľke~\ref{tab:cross} zoskupuje príspevky podľa automaticky určeného jazyka vstupu. Kandidáti stále pochádzajú zo spoločného fondu. Najväčšie skupiny sú hindčina (\sat{} $0{,}6133$) a angličtina ($0{,}7507$), preto majú výrazný vplyv na mikropriemer. Veľmi malé skupiny môžu zahŕňať aj nepresnú identifikáciu jazyka a jediný príspevok v~nich výrazne mení skóre.
+Medzijazykový rozklad v~tabuľke~\ref{tab:cross} zoskupuje príspevky podľa automaticky určeného jazyka vstupu. Kandidáti stále pochádzajú zo spoločného fondu. Najväčšie skupiny sú hindčina (po pridaní LLR \sat{} $0{,}6842$) a angličtina ($0{,}7906$), preto majú výrazný vplyv na mikropriemer. Veľmi malé skupiny môžu zahŕňať aj nepresnú identifikáciu jazyka a jediný príspevok v~nich výrazne mení skóre.
 
 \section{Analýza chýb a limity}
 \begin{table}[htbp]

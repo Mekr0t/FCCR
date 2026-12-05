@@ -26,9 +26,9 @@ Task: [SemEval-2025 Task 7](https://disai.eu/semeval-2025/) · overview paper: [
 | Ours — BM25 + stemming/stopwords/Thai segmentation (mono: orig+eng, cross: eng) | 0.8682 | 0.6225 |
 | Ours — mE5-large zero-shot (mono: orig+eng, cross: eng) | 0.8862 | 0.6813 |
 | Ours — frozen weighted RRF | 0.9177 | 0.7123 |
-| **Ours — Stage 2 frozen weighted RRF + temporal LLR** | **0.9177** | **0.7123** |
+| **Ours — Stage 2 frozen weighted RRF + temporal LLR** | **0.9325** | **0.7608** |
 
-Stage 2 final evaluation is complete. The test release has no numeric timestamps in test posts, so LLR contributes zero and leaves the RRF rankings identical. The dev ablations and frozen test plan are documented in [`docs/final_config.md`](docs/final_config.md).
+The initial test pass ignored the test posts' text timestamps, so LLR was inactive. After fixing the parser, the two frozen LLR runs were repeated using the saved RRF inputs, the same prior and the same weight. In the existing date window, usable timestamps were available for 2,698 of 4,276 mono posts and 2,672 of 4,000 cross posts. The dev ablations and the test protocol are documented in [`docs/final_config.md`](docs/final_config.md).
 
 ## Team rules (short version)
 
@@ -140,9 +140,9 @@ Invoke each as `python scripts/<runner> --config configs/<name>.yaml` and add `-
 | Frozen test configuration | S@10 | MRR@10 |
 |---|---:|---:|
 | `rrf_mono_test_D_k10_wb0.3` | 0.9177 | 0.7604 |
-| `temporal_mono_test_rrfD_llr_l0.1` | 0.9177 | 0.7604 |
+| `temporal_mono_test_rrfD_llr_l0.1` | 0.9325 | 0.7924 |
 | `rrf_cross_test_C_k60_wb0.3` | 0.7123 | 0.4062 |
-| `temporal_cross_test_rrfC_llr_l0.1` | 0.7123 | 0.4062 |
+| `temporal_cross_test_rrfC_llr_l0.1` | 0.7608 | 0.4660 |
 
 Verify each saved ranking with `python scripts/score_official.py --track <monolingual|crosslingual> --split-dir data/raw/semeval2025_task7_data/test_set --pred results/<name>/predictions.json`. Run `python scripts/make_report_tables.py --stage2` from the repository root to regenerate the Stage-2 tables and aggregate diagnostics from the original-name results, local saved rankings and the official data.
 

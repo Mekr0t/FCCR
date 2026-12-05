@@ -622,3 +622,13 @@ All numbers reported in the project come from running the code in this repositor
 - **Prompt (faithful summary, Slovak original):** check for assigned work in FCCR, then finish the English appendix now and leave the LLR changes for later.
 - **What was used:** Codex reconciled the Stage 2 entries available on GitHub main and the report branch, wrote the English appendix with one entry per documented use and marked translations of Slovak prompts, and rebuilt the report PDF.
 - **Verification:** checked the appendix against the source entries by number and reviewed the rebuilt appendix pages.
+
+## 2026-12-05 — S2-10, fix timestamp parsing and repeat the frozen LLR runs
+
+### 61. Correct test timestamp parsing and update the Stage 2 results
+
+- **Human:** Jakub Spišák. **Tool / model:** Codex Desktop, GPT-6 family.
+- **Prompt (faithful summary, Slovak original):** rerun the tests needed for LLR, update the results and commit after verification.
+- **What was used:** Codex added offset-aware ISO timestamp parsing while preserving the original date window, added tests and aggregate timestamp diagnostics, and repeated only the two pre-registered LLR test runs over the saved RRF inputs and train-fitted prior. It regenerated the tables and revised the README and report.
+- **Dated correction to record 53:** the initial run ignored test-post timestamps because they were strings. The corrected parser found usable timestamps within the existing date window for 2,698 mono and 2,672 cross test posts. The corrected frozen results are mono S@10 0.9325 / MRR@10 0.7924 and cross S@10 0.7608 / MRR@10 0.4660.
+- **Verification:** all train/dev post and fact-check timestamps extracted identically before and after the change. The official scorer agreed on S@10 for both reruns, including all mono languages. The aggregate diagnostics verified identical RRF and LLR candidate sets. The CPU test suite recorded 1,590 passed and 1,942 skipped. The rebuilt report was checked for layout and updated results.

@@ -1,5 +1,7 @@
 \section{Use of LLMs and AI tools}
 \label{app:ai}
+\begingroup
+\small
 
 This appendix covers the Stage~2 work recorded in the
 \href{https://github.com/Mekr0t/FCCR/blob/stage2/docs/llm_usage.md}{repository AI-use log}.
@@ -7,10 +9,13 @@ The Stage~1 report contains the earlier records. The entry numbers match the
 log. Prompts are summarized in English, with translations from Slovak marked.
 
 \newcommand{\aiusageentry}[6]{%
-  \paragraph{#1. #2.} #3\par
+  \par\addvspace{1em}%
+  \noindent\begin{minipage}{\linewidth}
+  \textbf{#1. #2.}\enspace #3\par
   \noindent\textit{#4}\par
   \noindent\textbf{Output used.} #5\par
   \noindent\textbf{Verification.} #6\par
+  \end{minipage}\par
 }
 
 \aiusageentry{27}{Error taxonomy and dev split}
@@ -192,3 +197,11 @@ log. Prompts are summarized in English, with translations from Slovak marked.
   {Prompt summary (translated from Slovak). Check my FCCR assignments, then complete the English appendix while the LLR work waits.}
   {An English entry for each documented Stage 2 record, with translated Slovak prompts marked, and the rebuilt report PDF.}
   {Compared the appendix with the repository log and checked the compiled appendix for completeness and layout.}
+
+\aiusageentry{61}{Timestamp parsing and frozen LLR reruns}
+  {Codex Desktop (GPT-6 family)}
+  {Prompt summary (translated from Slovak). Rerun the tests for LLR, update the results, then commit.}
+  {An offset-aware timestamp parser, diagnostics and the two frozen LLR test reruns, with updated tables and report.}
+  {Regression tests checked both timestamp formats and unusable input. The official scorer agreed on both reruns, and the test diagnostics checked that the fusion candidate sets stayed identical.}
+\par
+\endgroup

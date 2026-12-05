@@ -3,6 +3,7 @@ import os
 import sys
 
 import pandas as pd
+import pytest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
@@ -12,11 +13,12 @@ import make_report_tables as mrt  # noqa: E402
 
 def test_stage2_diagnostics_count_paired_changes_and_timestamp_availability(tmp_path, monkeypatch):
     ranked = list(range(1, 13))
-    gold = {"1": [11], "2": [1], "3": [99]}
+    gold = {"1": [11], "2": [1], "3": [99], "4": [99]}
     posts = pd.DataFrame({
-        "instances": [[(1_600_000_000, "a")], [(1_700_000_000, "a")], [(None, "a")]],
-        "text": [("text", "text", [("eng", 1.0)])] * 3,
-    }, index=[1, 2, 3])
+        "instances": [[("2020-09-13 14:26:40+02", "a")], [(1_700_000_000, "a")],
+                      [(None, "a")], [("9999-99-99 99:99:99+99", "a")]],
+        "text": [("text", "text", [("eng", 1.0)])] * 4,
+    }, index=[1, 2, 3, 4])
     monkeypatch.setattr(mrt, "load_split", lambda _: (posts, posts, {}, []))
     monkeypatch.setattr(mrt, "load_reference", lambda *_: gold)
     monkeypatch.setattr(mrt, "load_run", lambda *_: {"metrics": {"per_language": {}}})
@@ -32,11 +34,19 @@ def test_stage2_diagnostics_count_paired_changes_and_timestamp_availability(tmp_
 
     for counts in diagnostics["failures"].values():
         assert counts == {
-            "n": 3, "top_10": 1, "rank_11_to_100": 1, "outside_top_100": 1,
+            "n": 4, "top_10": 1, "rank_11_to_100": 1, "outside_top_100": 2,
             "llr_rescued": 1, "llr_lost": 1, "rankings_changed": 2,
-            "post_timestamps": {"valid": 1, "only_after_upper_bound": 1, "without_numeric_timestamp": 1},
+            "post_timestamps": {"valid": 1, "outside_valid_window": 1, "without_parseable_timestamp": 2,
+                                "with_text_timestamp": 2, "with_unparseable_timestamp_text": 1},
         }
-    assert diagnostics["crosslingual_languages"]["final"]["eng"]["n"] == 3
+    assert diagnostics["crosslingual_languages"]["final"]["eng"]["n"] == 4
+
+
+def test_stage2_diagnostics_warn_when_all_timestamp_text_is_unparseable():
+    with pytest.warns(RuntimeWarning, match="crosslingual: no timestamps parsed"):
+        counts = mrt._post_timestamp_diagnostics([[("9999-99-99 99:99:99+99", "a")]], "crosslingual")
+    assert counts["valid"] == 0
+    assert counts["with_unparseable_timestamp_text"] == 1
 
 
 def _write_run(results_dir, name, split, track, s10, mrr, per_language=None, model="bm25", variant="eng"):
