@@ -1,0 +1,22 @@
+# S2-6c (issue #33): cross-encoder reranking as the fix for the TOPIC error category.
+# Pre-registered in results/error_analysis/fix_plan.md. Tuned on the analysis half of dev only.
+run_name: s2-6c_topic_rerank
+data_dir: data/raw/semeval2025_task7_data/train_dev_sets
+eval_split: dev
+split_file: configs/splits/dev_error_analysis_split.json
+out_dir: results/error_analysis/fix
+adjudicated: results/error_analysis/adjudicated.csv
+model: BAAI/bge-reranker-v2-m3
+model_label: bge-reranker-v2-m3
+max_length: 512
+batch_size: 16
+k: 10
+top_n: 100
+method: interp
+base_runs:
+  monolingual: temporal_mono_dev_rrfD_llr_l0.1
+  crosslingual: temporal_cross_dev_rrfC_llr_l0.1
+grid:
+  text_variants: [eng, orig, both]   # order = last tie-break
+  ns: [20, 50]
+  alphas: [0.1, 0.2, 0.3, 0.5]
