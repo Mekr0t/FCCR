@@ -107,7 +107,7 @@ export default function App() {
                   type="button"
                   lang={l}
                   aria-pressed={locale === l}
-                  aria-label={t.switchTo[l]}
+                  aria-label={`${l.toUpperCase()} – ${t.switchTo[l]}`}
                   title={t.switchTo[l]}
                   onClick={() => setLocale(l)}
                 >
