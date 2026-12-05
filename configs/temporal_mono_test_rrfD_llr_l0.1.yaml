@@ -1,0 +1,11 @@
+run_name: temporal_mono_test_rrfD_llr_l0.1
+data_dir: data/raw/semeval2025_task7_data/test_set
+eval_split: test
+k: 10
+top_n: 100
+track: monolingual
+base_run: rrf_mono_test_D_k10_wb0.3
+model_label: RRF D + temporal
+text_variant: rrfD+llr
+feature: llr
+lam: 0.1

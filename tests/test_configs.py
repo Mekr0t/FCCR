@@ -245,11 +245,22 @@ def test_dense_or_bm25_keys(config):
 
 
 def test_combo_configs_have_a_valid_combo(config):
-    fname, _, cfg = config
+    fname, stem, cfg = config
     if "combo" not in cfg:
         pytest.skip("not a combo config")
     assert cfg["combo"] in COMBOS, f"{fname}: combo {cfg['combo']!r}"
-    assert cfg.get("eval_split", "dev") == "dev", f"{fname}: combo configs are dev-only until a frozen final run"
+    if cfg.get("eval_split", "dev") == "test":
+        frozen_dev = {
+            "dense_mono_test_origeng_both_mean": "dense_mono_dev_origeng_both_mean",
+            "dense_cross_test_origeng_mean": "dense_cross_dev_origeng_mean",
+        }
+        assert stem in frozen_dev, f"{fname}: only the S2-11 frozen combinations may run on test"
+        dev_path = os.path.join(ROOT, "configs", f"{frozen_dev[stem]}.yaml")
+        with open(dev_path, encoding="utf-8") as file:
+            expected = yaml.safe_load(file)
+        expected.update(run_name=stem, eval_split="test",
+                        data_dir=expected["data_dir"].replace("train_dev_sets", "test_set"))
+        assert cfg == expected, f"{fname}: test and frozen dev settings must match"
     if cfg["combo"].startswith("both_chunk"):
         assert cfg.get("chunk_size", 450) + 2 + 16 <= cfg.get("max_seq_length", 512), f"{fname}: chunks must fit max_seq_length"
         assert 0 <= cfg.get("chunk_overlap", 50) < cfg.get("chunk_size", 450), f"{fname}: bad chunk_overlap"
