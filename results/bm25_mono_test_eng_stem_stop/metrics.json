@@ -1,0 +1,162 @@
+{
+  "run_name": "bm25_mono_test_eng_stem_stop",
+  "model": "bm25",
+  "text_variant": "eng",
+  "pool": "per-language",
+  "pool_size": {
+    "ara": 21153,
+    "deu": 7485,
+    "eng": 145287,
+    "fra": 6316,
+    "msa": 686,
+    "pol": 8796,
+    "por": 32598,
+    "spa": 25440,
+    "tha": 583,
+    "tur": 12536
+  },
+  "split": "test",
+  "track": "monolingual",
+  "seed": 42,
+  "headline_s_at_10": 0.8402269346025031,
+  "headline_mrr_at_10": 0.6770332639151201,
+  "headline_note": "monolingual: mean over languages; crosslingual: micro over posts",
+  "metrics": {
+    "k": 10,
+    "s_at_k": 0.8243685687558466,
+    "mrr": 0.6490682584227954,
+    "n_posts": 4276,
+    "per_language": {
+      "ara": {
+        "s_at_k": 0.898,
+        "mrr": 0.7177357142857143,
+        "n": 500
+      },
+      "deu": {
+        "s_at_k": 0.83,
+        "mrr": 0.6874611111111111,
+        "n": 500
+      },
+      "eng": {
+        "s_at_k": 0.768,
+        "mrr": 0.544918253968254,
+        "n": 500
+      },
+      "fra": {
+        "s_at_k": 0.878,
+        "mrr": 0.7047396825396826,
+        "n": 500
+      },
+      "msa": {
+        "s_at_k": 0.946236559139785,
+        "mrr": 0.8487455197132617,
+        "n": 93
+      },
+      "pol": {
+        "s_at_k": 0.78,
+        "mrr": 0.6621190476190476,
+        "n": 500
+      },
+      "por": {
+        "s_at_k": 0.778,
+        "mrr": 0.5225896825396825,
+        "n": 500
+      },
+      "spa": {
+        "s_at_k": 0.806,
+        "mrr": 0.616261111111111,
+        "n": 500
+      },
+      "tha": {
+        "s_at_k": 0.9180327868852459,
+        "mrr": 0.8337887067395264,
+        "n": 183
+      },
+      "tur": {
+        "s_at_k": 0.8,
+        "mrr": 0.6319738095238095,
+        "n": 500
+      }
+    },
+    "macro_avg_s_at_k": 0.8402269346025031,
+    "macro_mrr": 0.6770332639151201
+  },
+  "timing": {
+    "units": {
+      "ara": {
+        "fit_s": 0.7078452110290527,
+        "search_s": 0.25172877311706543,
+        "n_posts": 500,
+        "pool": 21153
+      },
+      "deu": {
+        "fit_s": 0.5153012275695801,
+        "search_s": 0.08792257308959961,
+        "n_posts": 500,
+        "pool": 7485
+      },
+      "eng": {
+        "fit_s": 5.123721599578857,
+        "search_s": 1.3366692066192627,
+        "n_posts": 500,
+        "pool": 145287
+      },
+      "fra": {
+        "fit_s": 0.25815415382385254,
+        "search_s": 0.0892031192779541,
+        "n_posts": 500,
+        "pool": 6316
+      },
+      "msa": {
+        "fit_s": 0.025805234909057617,
+        "search_s": 0.008510828018188477,
+        "n_posts": 93,
+        "pool": 686
+      },
+      "pol": {
+        "fit_s": 0.30365610122680664,
+        "search_s": 0.11232614517211914,
+        "n_posts": 500,
+        "pool": 8796
+      },
+      "por": {
+        "fit_s": 1.0924153327941895,
+        "search_s": 0.2862398624420166,
+        "n_posts": 500,
+        "pool": 32598
+      },
+      "spa": {
+        "fit_s": 0.85587477684021,
+        "search_s": 0.30844688415527344,
+        "n_posts": 500,
+        "pool": 25440
+      },
+      "tha": {
+        "fit_s": 0.030640363693237305,
+        "search_s": 0.01793670654296875,
+        "n_posts": 183,
+        "pool": 583
+      },
+      "tur": {
+        "fit_s": 0.41266441345214844,
+        "search_s": 0.12633252143859863,
+        "n_posts": 500,
+        "pool": 12536
+      }
+    },
+    "total_s": 13.187746047973633
+  },
+  "config": {
+    "run_name": "bm25_mono_test_eng_stem_stop",
+    "data_dir": "data/raw/semeval2025_task7_data/test_set",
+    "track": "monolingual",
+    "eval_split": "test",
+    "text_variant": "eng",
+    "analyzer": {
+      "stem": true,
+      "stopwords": true
+    },
+    "k": 10,
+    "top_n": 100
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "run_name": "temporal_mono_test_rrfD_llr_l0.1",
+  "model": "RRF D + temporal",
+  "model_id": "temporal-rescore",
+  "text_variant": "rrfD+llr",
+  "pool": "per-language",
+  "split": "test",
+  "track": "monolingual",
+  "base_run": "rrf_mono_test_D_k10_wb0.3",
+  "feature": "llr",
+  "lam": 0.1,
+  "tau": null,
+  "base_headline_s_at_10": 0.9177030142781597,
+  "base_headline_mrr_at_10": 0.760434680679017,
+  "headline_s_at_10": 0.9177030142781597,
+  "headline_mrr_at_10": 0.760434680679017,
+  "headline_note": "monolingual: mean over languages; crosslingual: micro over posts",
+  "candidate_recall": {
+    "s_at_20": 0.9373247311827957,
+    "s_at_50": 0.9551247311827957,
+    "s_at_100": 0.9619247311827956
+  },
+  "metrics": {
+    "k": 10,
+    "s_at_k": 0.9062207670720299,
+    "mrr": 0.7333364886334952,
+    "n_posts": 4276,
+    "per_language": {
+      "ara": {
+        "s_at_k": 0.954,
+        "mrr": 0.7477071428571429,
+        "n": 500
+      },
+      "deu": {
+        "s_at_k": 0.92,
+        "mrr": 0.7469611111111111,
+        "n": 500
+      },
+      "eng": {
+        "s_at_k": 0.85,
+        "mrr": 0.626963492063492,
+        "n": 500
+      },
+      "fra": {
+        "s_at_k": 0.944,
+        "mrr": 0.7968761904761904,
+        "n": 500
+      },
+      "msa": {
+        "s_at_k": 0.978494623655914,
+        "mrr": 0.9249103942652329,
+        "n": 93
+      },
+      "pol": {
+        "s_at_k": 0.878,
+        "mrr": 0.7698626984126984,
+        "n": 500
+      },
+      "por": {
+        "s_at_k": 0.844,
+        "mrr": 0.6086301587301588,
+        "n": 500
+      },
+      "spa": {
+        "s_at_k": 0.914,
+        "mrr": 0.7313166666666667,
+        "n": 500
+      },
+      "tha": {
+        "s_at_k": 0.994535519125683,
+        "mrr": 0.914788793477318,
+        "n": 183
+      },
+      "tur": {
+        "s_at_k": 0.9,
+        "mrr": 0.7363301587301587,
+        "n": 500
+      }
+    },
+    "macro_avg_s_at_k": 0.9177030142781597,
+    "macro_mrr": 0.760434680679017
+  },
+  "timing": {
+    "rescore_s": 0.3370060920715332
+  },
+  "config": {
+    "run_name": "temporal_mono_test_rrfD_llr_l0.1",
+    "data_dir": "data/raw/semeval2025_task7_data/test_set",
+    "eval_split": "test",
+    "k": 10,
+    "top_n": 100,
+    "track": "monolingual",
+    "base_run": "rrf_mono_test_D_k10_wb0.3",
+    "model_label": "RRF D + temporal",
+    "text_variant": "rrfD+llr",
+    "feature": "llr",
+    "lam": 0.1
+  }
+}

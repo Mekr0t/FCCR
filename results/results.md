@@ -249,3 +249,11 @@
 | temporal_cross_dev_rrfC_llr_l0.3 | RRF C + temporal | rrfC+llr | all | dev | crosslingual | 0.7355 | 0.4711 | - |
 | temporal_cross_dev_rrfC_llr_l1 | RRF C + temporal | rrfC+llr | all | dev | crosslingual | 0.6486 | 0.4158 | - |
 | temporal_cross_dev_rrfC_llr_l3 | RRF C + temporal | rrfC+llr | all | dev | crosslingual | 0.6286 | 0.3821 | - |
+| bm25_mono_test_eng_stem_stop | bm25 | eng | per-language | test | monolingual | 0.8402 | 0.6770 | 0.8402 |
+| dense_mono_test_origeng_both_mean | mE5-large | orig+eng+both | per-language | test | monolingual | 0.8969 | 0.7384 | 0.8969 |
+| bm25_cross_test_both_stem_stop_thai | bm25 | both | all | test | crosslingual | 0.3887 | 0.2772 | - |
+| dense_cross_test_origeng_mean | mE5-large | orig+eng | all | test | crosslingual | 0.6817 | 0.4143 | - |
+| rrf_mono_test_D_k10_wb0.3 | RRF(bm25+bm25eng+mE5 orig+eng+both) | bm25both+bm25eng+e5origengboth | per-language | test | monolingual | 0.9177 | 0.7604 | 0.9177 |
+| rrf_cross_test_C_k60_wb0.3 | RRF(bm25+bm25both+mE5 orig+eng) | bm25eng+bm25both+e5origengmean | all | test | crosslingual | 0.7123 | 0.4062 | - |
+| temporal_mono_test_rrfD_llr_l0.1 | RRF D + temporal | rrfD+llr | per-language | test | monolingual | 0.9177 | 0.7604 | 0.9177 |
+| temporal_cross_test_rrfC_llr_l0.1 | RRF C + temporal | rrfC+llr | all | test | crosslingual | 0.7123 | 0.4062 | - |

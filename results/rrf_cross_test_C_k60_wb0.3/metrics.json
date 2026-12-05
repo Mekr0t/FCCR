@@ -1,0 +1,80 @@
+{
+  "run_name": "rrf_cross_test_C_k60_wb0.3",
+  "model": "RRF(bm25+bm25both+mE5 orig+eng)",
+  "model_id": "rrf",
+  "text_variant": "bm25eng+bm25both+e5origengmean",
+  "pool": "all",
+  "split": "test",
+  "track": "crosslingual",
+  "inputs": [
+    {
+      "run": "bm25_cross_test_eng_stem_stop",
+      "weight": 0.3
+    },
+    {
+      "run": "bm25_cross_test_both_stem_stop_thai",
+      "weight": 0.3
+    },
+    {
+      "run": "dense_cross_test_origeng_mean",
+      "weight": 1.0
+    }
+  ],
+  "weights": [
+    0.3,
+    0.3,
+    1.0
+  ],
+  "rrf_k": 60,
+  "headline_s_at_10": 0.71225,
+  "headline_mrr_at_10": 0.40616359126984125,
+  "headline_note": "monolingual: mean over languages; crosslingual: micro over posts",
+  "candidate_recall": {
+    "s_at_20": 0.76725,
+    "s_at_50": 0.81275,
+    "s_at_100": 0.83875
+  },
+  "metrics": {
+    "k": 10,
+    "s_at_k": 0.71225,
+    "mrr": 0.40616359126984125,
+    "n_posts": 4000,
+    "per_language": {
+      "cross": {
+        "s_at_k": 0.71225,
+        "mrr": 0.40616359126984125,
+        "n": 4000
+      }
+    },
+    "macro_avg_s_at_k": 0.71225,
+    "macro_mrr": 0.40616359126984125
+  },
+  "timing": {
+    "fuse_s": 0.43613266944885254
+  },
+  "config": {
+    "run_name": "rrf_cross_test_C_k60_wb0.3",
+    "data_dir": "data/raw/semeval2025_task7_data/test_set",
+    "track": "crosslingual",
+    "eval_split": "test",
+    "k": 10,
+    "top_n": 100,
+    "text_variant": "bm25eng+bm25both+e5origengmean",
+    "model_label": "RRF(bm25+bm25both+mE5 orig+eng)",
+    "inputs": [
+      {
+        "run": "bm25_cross_test_eng_stem_stop",
+        "weight": 0.3
+      },
+      {
+        "run": "bm25_cross_test_both_stem_stop_thai",
+        "weight": 0.3
+      },
+      {
+        "run": "dense_cross_test_origeng_mean",
+        "weight": 1.0
+      }
+    ],
+    "rrf_k": 60
+  }
+}

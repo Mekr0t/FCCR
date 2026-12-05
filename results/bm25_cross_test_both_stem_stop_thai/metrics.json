@@ -1,0 +1,53 @@
+{
+  "run_name": "bm25_cross_test_both_stem_stop_thai",
+  "model": "bm25",
+  "text_variant": "both",
+  "pool": "all",
+  "pool_size": 272447,
+  "split": "test",
+  "track": "crosslingual",
+  "seed": 42,
+  "headline_s_at_10": 0.38875,
+  "headline_mrr_at_10": 0.277200496031746,
+  "headline_note": "monolingual: mean over languages; crosslingual: micro over posts",
+  "metrics": {
+    "k": 10,
+    "s_at_k": 0.38875,
+    "mrr": 0.277200496031746,
+    "n_posts": 4000,
+    "per_language": {
+      "cross": {
+        "s_at_k": 0.38875,
+        "mrr": 0.277200496031746,
+        "n": 4000
+      }
+    },
+    "macro_avg_s_at_k": 0.38875,
+    "macro_mrr": 0.277200496031746
+  },
+  "timing": {
+    "units": {
+      "cross": {
+        "fit_s": 10.417629957199097,
+        "search_s": 21.391817569732666,
+        "n_posts": 4000,
+        "pool": 272447
+      }
+    },
+    "total_s": 38.46554780006409
+  },
+  "config": {
+    "run_name": "bm25_cross_test_both_stem_stop_thai",
+    "data_dir": "data/raw/semeval2025_task7_data/test_set",
+    "track": "crosslingual",
+    "eval_split": "test",
+    "text_variant": "both",
+    "analyzer": {
+      "stem": true,
+      "stopwords": true,
+      "thai_tokenizer": true
+    },
+    "k": 10,
+    "top_n": 100
+  }
+}
