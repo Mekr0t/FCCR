@@ -25,6 +25,12 @@ export interface Config {
   model: string;
 }
 
+export class ApiError extends Error {
+  constructor(public status: number) {
+    super(`HTTP ${status}`);
+  }
+}
+
 export async function getConfig(): Promise<Config> {
   const r = await fetch("/api/config");
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -41,9 +47,6 @@ export async function search(q: string, lang: string, signal?: AbortSignal): Pro
   const params = new URLSearchParams({ q, k: "10" });
   if (lang) params.set("lang", lang);
   const r = await fetch(`/api/search?${params}`, { signal });
-  if (r.status === 422) throw new Error("Dopyt musí mať 3 až 1000 znakov.");
-  if (r.status === 429) throw new Error("Príliš veľa dopytov za minútu. Počkajte chvíľu a skúste to znova.");
-  if (r.status === 503) throw new Error("Server je momentálne vyťažený. Skúste to prosím o chvíľu.");
-  if (!r.ok) throw new Error(`Server vrátil chybu (HTTP ${r.status}). Skúste to prosím neskôr.`);
+  if (!r.ok) throw new ApiError(r.status);
   return r.json();
 }
