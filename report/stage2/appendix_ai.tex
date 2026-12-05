@@ -1,12 +1,194 @@
-\section{Použitie LLM a AI nástrojov}
+\section{Use of LLMs and AI tools}
 \label{app:ai}
-Úplný priebežný denník v~\href{https://github.com/Mekr0t/FCCR/blob/stage2/docs/llm_usage.md}{\path{docs/llm_usage.md}} zachováva modely, jednotlivé zadania, použité výstupy a spôsob kontroly. Záznamy prvej etapy zostávajú v~prílohe jej reportu. Nasleduje prehľad použitia nástrojov pri príprave druhej etapy.
 
-\paragraph{Návrh a implementácia experimentov (záznamy 27--31 a 36).}
-Claude Code (Claude Opus 5.5, v~denníku sú uvedené aj modely pomocných relácií) pomohol pripraviť taxonómiu chýb a rozdelenie dev, implementovať vážené RRF, porovnať textové varianty a spracovanie dlhých vstupov, odhadnúť a vyhodnotiť časový prior, pripraviť cross-enkodér a spresniť zadania tímu. Použité výstupy zahŕňali kód, konfigurácie, testy a experimentálne súhrny. Denník uvádza kontroly výpočtov, reprodukciu dev a porovnanie s~oficiálnym skórovaním tam, kde prebehli.
+This appendix covers the Stage~2 work recorded in the
+\href{https://github.com/Mekr0t/FCCR/blob/stage2/docs/llm_usage.md}{repository AI-use log}.
+The Stage~1 report contains the earlier records. The entry numbers match the
+log. Prompts are summarized in English, with translations from Slovak marked.
 
-\paragraph{Kontroly a integrácia (záznamy 32--35, 39, 42 a 45--48).}
-Zadania zahŕňali zapracovanie pripomienok k~výberu vzorky, validácii vstupov, dĺžke okien, poradiu kandidátov a konzistentnosti uložených skóre, riešenie integračných konfliktov a prípravu finálneho dev výberu. Zmeny sa kontrolovali príslušnými testami a porovnaním konfigurácií alebo výstupov s~repozitárovými výsledkami. Pri zmrazení konfigurácie Claude pripravil sweepy a dokumentáciu. Podľa denníka dev úlohy spúšťal člen tímu.
+\newcommand{\aiusageentry}[6]{%
+  \paragraph{#1. #2.} #3\par
+  \noindent\textit{#4}\par
+  \noindent\textbf{Output used.} #5\par
+  \noindent\textbf{Verification.} #6\par
+}
 
-\paragraph{Finálny test a report (záznam 53).}
-Jakub Spišák požiadal Codex (rodina GPT-6) o~plán pre issue \#16 a potom o~realizáciu podľa pravidiel FCCR, na samostatnej vetve, s~jeho identitou v~commitoch a s~lokálnym odovzdaním. Codex porovnal testovacie konfigurácie s~dev verziami, spustil schválené behy, vytvoril tabuľky a pripravil slovenský report a README. Kontrola zahŕňala pytest, oficiálny scorer, porovnanie uložených poradí, kontrolu dostupnosti dátumov a zostavenie PDF.
+\aiusageentry{27}{Error taxonomy and dev split}
+  {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude reviewer)}
+  {Prompt summary (translated from Slovak). Plan Stage 2 and its feasible bonuses. Define the taxonomy and split dev before inspecting failures.}
+  {Error categories, annotation and sampling rules, and a deterministic stratified dev split.}
+  {Split tests checked coverage, disjointness and balance. Independent review reproduced the split byte for byte.}
+
+\aiusageentry{28}{Weighted rank fusion}
+  {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude reviewer)}
+  {Prompt summary (translated from Slovak). Proceed to issue \#7 and evaluate weighted RRF on dev.}
+  {A weighted fusion module, runner, tests and a dev ablation over lexical and dense inputs.}
+  {Hand-computed examples, smoke tests and pool checks passed. The best runs agreed with the official scorer and were reproduced in independent review.}
+
+\aiusageentry{29}{Long-input retrieval}
+  {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude reviewer)}
+  {Prompt summary (translated from Slovak). Start S2-4. Compare score combination and chunking on both dev tracks.}
+  {Dense score and embedding combination, chunked retrieval, an ablation runner and dev configurations.}
+  {Tests passed. The official scorer agreed on one run per track. A separate review checked the implementation and results.}
+
+\aiusageentry{30}{Temporal prior}
+  {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude reviewer)}
+  {Prompt summary (translated from Slovak). Start S2-5. Estimate a train-only temporal prior and evaluate rescoring on dev.}
+  {A histogram LLR prior, decay baseline, rescoring code and dev ablation.}
+  {Unit tests covered timestamps and rescoring. Zero temporal weight reproduced the base runs, the official scorer agreed, and independent review checked for leakage.}
+
+\aiusageentry{31}{Stage 2 issue planning}
+  {Claude Code (Claude Opus 5.5)}
+  {Prompt summary (translated from Slovak). Create GitHub issues for the remaining work and bonuses.}
+  {Nine issue descriptions covering the remaining Stage 2 work.}
+  {Checked against the existing issues, prior review findings, team rules and assignment criteria.}
+
+\aiusageentry{32}{Error-analysis review fixes}
+  {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude reviewer)}
+  {Prompt summary. Apply the review fixes. Use WEAK as primary with IMG as secondary where the relevance of media is unclear.}
+  {Clarified the failure unit, sampling quotas and IMG/WEAK boundary, and corrected the split output-path handling.}
+  {The updated test suite passed, the split was unchanged, and an independent review prompted two taxonomy clarifications.}
+
+\aiusageentry{33}{Fusion validation}
+  {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude reviewer)}
+  {Prompt summary. Apply the PR \#23 review fixes, including validation of every fusion input.}
+  {Per-run checks of source post coverage and candidate-pool membership, including candidates at the saved depth.}
+  {Regression tests exercised an out-of-pool item at rank 100 and invalid inputs through the fusion runner. The existing rankings were reproduced, and an independent reviewer checked the regression tests.}
+
+\aiusageentry{34}{Chunk limits and ablation inputs}
+  {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude reviewer)}
+  {Prompt summary. Apply the PR \#24 review fixes for effective chunk length and ablation input validation.}
+  {Tokenizer-aware window fitting and guards for inconsistent ablation inputs.}
+  {The suite passed. Rechecking with the real tokenizer reproduced every window in the existing dev chunk runs. Independent review prompted end-to-end tests for missing entries.}
+
+\aiusageentry{35}{Temporal baseline consistency}
+  {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude reviewer)}
+  {Prompt summary. Apply the three review findings on PR \#25.}
+  {Checks that saved fusion rankings match their inputs, consistent candidate-depth handling and a report clarification.}
+  {The full suite passed and all 76 dev configurations reproduced their metrics. The judge checked exact ranking and tie handling.}
+
+\aiusageentry{36}{Cross-encoder reranking}
+  {Claude in the claude.ai workspace (Claude Opus 5.5)}
+  {Prompt summary (translated from Slovak). Review the available issues and implement issue \#9 for cross-encoder reranking.}
+  {A reranker, pair-score cache, configs, tests and dev ablation. Review fixes included returning raw logits.}
+  {CPU tests and config checks passed. The team ran dev and latency sweeps on a GPU and recorded the results.}
+
+\aiusageentry{37}{Deployment-style dev evaluation}
+  {Claude Code (Claude Opus 5.5, Claude Haiku 5.5 and Claude Sonnet 5.5, with a Claude reviewer)}
+  {Prompt summary (translated from Slovak). Review what can be done before the deadline and proceed with the task-rule check and dev evaluation in \#27.}
+  {An analysis of the task rules and a dev-only experiment filtering candidates by publication time.}
+  {The expanded suite passed. The judge checked the sources and filter and reproduced the JSON byte for byte.}
+
+\aiusageentry{38}{Failure sampling}
+  {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude reviewer)}
+  {Prompt summary (translated from Slovak). Start issue \#31 so annotators can begin early.}
+  {A deterministic dev failure sample and a local-only export for independent annotation, with blank sheets.}
+  {The suite passed. Independent review recomputed the strata, reproduced the sample and checked that held-out IDs were excluded.}
+
+\aiusageentry{39}{Token-cache consistency}
+  {Claude Code (Claude Opus 5.5 and Claude Haiku 5.5, with a Claude reviewer)}
+  {Prompt summary (translated from Slovak). Start with the outstanding review finding on PR \#24.}
+  {An early failure when cached IDs and token counts differ in length, with a regression test.}
+  {The full suite and the targeted truncation tests passed. The judge checked that validation precedes affected-set construction.}
+
+\aiusageentry{40}{Sampling reproduction instructions}
+  {Claude Code (Claude Opus 5.5)}
+  {Prompt summary (translated from Slovak). Update the README for the sampler in PR \#37.}
+  {The sampling instructions now list the token-count cache and the other local inputs required for regeneration.}
+  {Checked the instructions against the sampler, its configs, the cache writer and the local files.}
+
+\aiusageentry{41}{Deployment evaluation coverage}
+  {Claude Code (Claude Opus 5.5 and Claude Haiku 5.5, with a Claude reviewer)}
+  {Prompt summary (translated from Slovak). Continue with the PR \#36 review follow-up.}
+  {An exact post-ID coverage check against the reference and a clarification in the report.}
+  {The suite passed, the eight dev runs reproduced the saved output, and independent review checked the regression test.}
+
+\aiusageentry{42}{Saved fusion scores}
+  {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude reviewer)}
+  {Prompt summary (translated from Slovak). Continue with PR \#25 after the deployment evaluation fix.}
+  {Persisted fused scores and reused them in temporal rescoring, with validation against the saved ranking.}
+  {The suite passed. Two rerun fusion bases kept byte-identical rankings and the headline temporal dev metrics were unchanged. Independent review checked the regression and reproduced the crosslingual run.}
+
+\aiusageentry{43}{Report figures}
+  {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude reviewer)}
+  {Prompt summary (translated from Slovak). Implement issue \#28. Pin matplotlib and use a config-driven figure script.}
+  {A script and config for figures from aggregate JSON files, plus tests.}
+  {The test suite passed. The judge checked plotted values against stored metrics and rebuilt the figures from aggregate inputs.}
+
+\aiusageentry{45}{RRF integration}
+  {Codex Desktop (GPT-6 family)}
+  {Prompt summary (translated from Slovak). Resolve the conflict in PR \#23 and make a commit.}
+  {A local integration that retained both sets of AI-usage records.}
+  {Compared both parents and checked record order, uniqueness, unchanged content, whitespace and Python syntax.}
+
+\aiusageentry{46}{Truncation integration}
+  {Codex Desktop (GPT-6 family)}
+  {Prompt summary. Continue with the next integration step after PR \#23.}
+  {Integrated the truncation changes with current fusion work while preserving configuration checks, results and AI records.}
+  {The public-sample suite passed. Compared the result rows and log to check for losses or duplicates.}
+
+\aiusageentry{47}{Temporal integration}
+  {Codex Desktop (GPT-6 family)}
+  {Prompt summary (translated from Slovak). Resolve the PR \#25 conflicts, commit under my Git identity and provide a Windows push command.}
+  {A local integration preserving both sets of configuration checks, result rows and AI records.}
+  {The public-sample suite passed. Compared results and log content with both parents.}
+
+\aiusageentry{48}{Final configuration selection}
+  {Claude in the claude.ai workspace (Claude Opus 5.5)}
+  {Prompt summary (translated from Slovak). Choose the next issue after reranking and prepare the final configuration in \#26 step by step.}
+  {Dev fusion and rescoring sweeps, a frozen configuration for both tracks, and reproduction instructions.}
+  {The team reproduced the original fusion baselines from shared predictions, ran the dev sweeps and checked configuration validity.}
+
+\aiusageentry{49}{Deployment evaluation integration}
+  {Claude Code (Claude Opus 5.5)}
+  {Prompt summary (translated from Slovak). Review PR \#39 and finish PR \#36 by integrating main, resolving the conflict and requesting another review.}
+  {Integrated the deployment evaluation and retained its AI-usage records.}
+  {Compared the log with both parents and checked that headline metrics for the eight input runs were unchanged.}
+
+\aiusageentry{53}{Final evaluation and report}
+  {Codex Desktop (GPT-6 family)}
+  {Prompt summary (translated from Slovak). Plan issue \#16 before implementing it. Use a separate branch and my Git identity, keep the work local, then run the requested GPU reranker test.}
+  {Frozen test inputs and results, diagnostics, LaTeX tables, the report and reproduction instructions.}
+  {Checked the new predictions with the official scorer and rebuilt the PDF. The separate GPU test passed after verifying the model checksum. The initial RRF and LLR rankings matched; review identified text timestamp values that the parser ignored.}
+
+\aiusageentry{54}{Frozen-run figures}
+  {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude reviewer)}
+  {Prompt summary (translated from Slovak). Apply the PR \#38 review findings to the figures.}
+  {Updated the figure configuration and labels to use the frozen final dev runs.}
+  {Figure and configuration tests passed, including a build from committed aggregates. The full suite did not complete.}
+
+\aiusageentry{55}{Failure-sampling integration}
+  {Claude Code (Claude Opus 5.5)}
+  {Prompt summary (translated from Slovak). Give a status update, review PR \#35 and resolve the PR \#37 integration conflict.}
+  {Integrated the sampler changes and retained the AI-usage entries from both sides.}
+  {Compared the log with both parents. Sampler and configuration tests passed.}
+
+\aiusageentry{56}{Sampler integration follow-up}
+  {Claude Code (Claude Opus 5.5 and Claude Haiku 5.5, with a Claude reviewer)}
+  {Prompt summary (translated from Slovak). Proceed with resolving the PR \#36 and \#40 integration conflicts.}
+  {Reconciled the sampler branch's AI-usage history with main.}
+  {The log contained no duplicate numbers or conflict markers and retained main's text. Sampler and configuration tests passed.}
+
+\aiusageentry{57}{Deployment evaluation integration follow-up}
+  {Claude Code (Claude Opus 5.5 and Claude Haiku 5.5, with a Claude reviewer)}
+  {Prompt summary (translated from Slovak). Proceed with resolving the PR \#36 and \#40 integration conflicts.}
+  {Reconciled the deployment evaluation branch's AI-usage history with main.}
+  {Checked the log for removed lines, duplicate numbers and conflict markers. Deployment evaluation and configuration tests passed.}
+
+\aiusageentry{58}{Sampler integration after deployment evaluation}
+  {Claude Code (Claude Opus 5.5 and Claude Haiku 5.5, with a Claude reviewer)}
+  {Prompt summary (translated from Slovak). Resolve the new conflict in PR \#40 after PR \#36 merged.}
+  {Integrated the sampler with the deployment evaluation and preserved both AI-usage histories.}
+  {Checked the log, verified a clean merge preview and confirmed the expected file scope. Sampler and configuration tests passed.}
+
+\aiusageentry{59}{Figure integration after sampler merge}
+  {Claude Code (Claude Opus 5.5 and Claude Haiku 5.5, with a Claude reviewer)}
+  {Prompt summary (translated from Slovak). Resolve the conflict in PR \#38.}
+  {Integrated the figure changes while retaining the AI-usage records from both sides.}
+  {A merge preview succeeded. Compared the log and checked it for duplicate numbers and conflict markers. Figure and configuration tests passed.}
+
+\aiusageentry{60}{English AI-usage appendix}
+  {Codex Desktop (GPT-6 family)}
+  {Prompt summary (translated from Slovak). Check my FCCR assignments, then complete the English appendix while the LLR work waits.}
+  {An English entry for each documented Stage 2 record, with translated Slovak prompts marked, and the rebuilt report PDF.}
+  {Compared the appendix with the repository log and checked the compiled appendix for completeness and layout.}
