@@ -1,0 +1,172 @@
+case_id,final_primary,rationale
+cross:10311,NEARDUP,agreed
+cross:10881,NEARDUP,agreed
+cross:1090,IMG,agreed
+cross:11160,TOPIC,agreed
+cross:11161,TOPIC,agreed
+cross:11607,WEAK,agreed
+cross:12664,IMG,agreed
+cross:13018,TOPIC,agreed
+cross:15678,NEARDUP,agreed
+cross:17312,TOPIC,agreed
+cross:17957,WEAK,agreed
+cross:18004,WEAK,agreed
+cross:18092,NEARDUP,agreed
+cross:18481,IMG,"Ani po oprave mena v OCR sa z textu nedá určiť, že delegáti mali pózovať s písmenami na fotografii."
+cross:19647,TOPIC,agreed
+cross:21382,NEARDUP,agreed
+cross:21548,NEARDUP,agreed
+cross:21549,WEAK,agreed
+cross:21886,WEAK,agreed
+cross:22115,WEAK,agreed
+cross:22822,WEAK,"Narážka na video nespomína speváka ani vystúpenie. Referencia opisuje stretnutie a z jej titulku nie je jasné, či overuje konkrétny záznam."
+cross:23131,TRANS,"V anglickej verzii vypadla časť, ktorá menovala političku a uvádzala, ako dlho údajne poberala dávky."
+cross:23691,TOPIC,agreed
+cross:23736,IMG,agreed
+cross:23839,NEARDUP,agreed
+cross:23840,NEARDUP,agreed
+cross:23925,TRANS,"Názov smútočného obradu sa preložil ako sloboda. Tým sa stratilo spojenie so zásahom proti náboženskému sprievodu."
+cross:23953,NEARDUP,agreed
+cross:23960,NEARDUP,agreed
+cross:24180,NEARDUP,agreed
+cross:24217,NEARDUP,agreed
+cross:24279,IMG,agreed
+cross:24309,NEARDUP,agreed
+cross:24343,WEAK,agreed
+cross:24374,TOPIC,"Podobné heslá zazneli aj na iných zhromaždeniach. Kandidáti však neoverujú vystúpenie jednotlivca na kriketovom zápase."
+cross:24543,TRANS,agreed
+cross:24568,NEARDUP,agreed
+cross:24753,WEAK,"Kritika výdavkov na polepy neuvádza, koho podobizeň autá niesli ani kedy sa používali. Chýba aj obrazová stopa."
+cross:24760,IMG,agreed
+cross:24839,TOPIC,"Napriek chybám OCR zostalo meno Kusala aj jeho výzva kritikom, aby zápas nesledovali. Kandidáti riešia iné športové spory."
+cross:24890,TRANS,"Opis ľudí smerujúcich do Kolomba zo všetkých strán sa v preklade zmenil na cestu štyroch osôb. Zanikol údaj o hromadnom presune."
+cross:24972,NEARDUP,agreed
+cross:25117,TOPIC,agreed
+cross:25331,NEARDUP,agreed
+cross:25507,TRANS,agreed
+cross:25519,OTHER,agreed
+cross:25527,WEAK,agreed
+cross:2611,IMG,agreed
+cross:26369,NEARDUP,agreed
+cross:26449,TRANS,"Preklad podal číslo vlakového spoja ako poradové číslo cesty. Trasa zostala čitateľná, ale označenie konkrétneho vlaku sa stratilo."
+cross:26718,NEARDUP,agreed
+cross:27074,NEARDUP,agreed
+cross:2711,IMG,agreed
+cross:3190,IMG,agreed
+cross:354,IMG,agreed
+cross:3583,NEARDUP,agreed
+cross:3969,NEARDUP,agreed
+cross:4169,NEARDUP,"Prvý kandidát overuje rovnakú kombináciu rád o rúškach, povrchoch a horúcej vode. Poskytuje platnú zhodu aj pri skrátenom vstupe."
+cross:4315,NEARDUP,agreed
+cross:4388,IMG,agreed
+cross:486,WEAK,"V OCR vidno sortiment predajne. Údajný zákaz vstupu pre utečencov sa z neho nedá vyčítať a referencia neoznačuje konkrétnu fotografiu."
+cross:489,IMG,agreed
+cross:5333,NEARDUP,agreed
+cross:5361,TRANS,agreed
+cross:6401,NEARDUP,agreed
+cross:6458,NEARDUP,agreed
+cross:7379,NEARDUP,agreed
+cross:751,TOPIC,"Denník, dátum volieb a výzva voličom umožňujú rozpoznať údajnú titulku už z OCR. Výsledky preverujú iné výroky."
+cross:8026,TOPIC,agreed
+cross:8447,NEARDUP,agreed
+cross:9733,NEARDUP,agreed
+cross:9755,MULTI,agreed
+cross:9835,NEARDUP,agreed
+mono:10021,WEAK,agreed
+mono:10439,WEAK,agreed
+mono:10480,TOPIC,agreed
+mono:10693,NEARDUP,agreed
+mono:1094,NEARDUP,agreed
+mono:10960,NEARDUP,agreed
+mono:11100,NEARDUP,agreed
+mono:1115,IMG,agreed
+mono:11275,WEAK,agreed
+mono:11391,IMG,agreed
+mono:11589,IMG,agreed
+mono:12139,TOPIC,"Kandidáti opisujú iné dopravné nehody. Chýba väzba na tú istú haváriu autobusu, pri ktorej by sa rozchádzal dátum či počet obetí."
+mono:12636,NEARDUP,agreed
+mono:13095,NEARDUP,"Prvé tri výsledky overujú práve americké dávky, ktoré príspevok pripisuje prisťahovalcom. Pridelená referencia opisuje austrálsku verziu."
+mono:13262,TOPIC,agreed
+mono:13855,WEAK,agreed
+mono:13911,NEARDUP,agreed
+mono:13940,NEARDUP,agreed
+mono:14379,NEARDUP,agreed
+mono:14474,WEAK,agreed
+mono:14759,WEAK,agreed
+mono:14918,TRANS,"Originál pomenúva výtržnosť na futbalovom turnaji v Itapeme. Preklad z nej urobil fámu a odstránil tak podstatnú stopu k udalosti."
+mono:15038,MULTI,agreed
+mono:15716,TOPIC,agreed
+mono:158,WEAK,agreed
+mono:16260,NEARDUP,agreed
+mono:16274,NEARDUP,agreed
+mono:16304,NEARDUP,agreed
+mono:16546,WEAK,agreed
+mono:17295,TOPIC,agreed
+mono:17570,WEAK,agreed
+mono:1822,TOPIC,agreed
+mono:18238,TOPIC,"Meno politika a krajinu zachovala už prvá veta OCR. Kandidáti zachytávajú tieto súvislosti, ale neoverujú položenie kvetov pri pamätníku."
+mono:18345,MULTI,agreed
+mono:18705,WEAK,agreed
+mono:18754,TRANS,"Preklad zovšeobecnil prednášanie požehnaní prorokovi na modlitbu. Medzi výsledkami potom prevládajú iné prípady pouličných modlitieb."
+mono:1901,NEARDUP,agreed
+mono:19010,WEAK,agreed
+mono:19070,WEAK,agreed
+mono:19452,NEARDUP,agreed
+mono:1953,NEARDUP,agreed
+mono:19903,NEARDUP,agreed
+mono:20055,TOPIC,agreed
+mono:20213,MULTI,agreed
+mono:20445,WEAK,agreed
+mono:20561,NEARDUP,agreed
+mono:20640,NEARDUP,agreed
+mono:21018,WEAK,agreed
+mono:21053,TOPIC,agreed
+mono:21231,WEAK,agreed
+mono:21340,MULTI,agreed
+mono:21510,NEARDUP,agreed
+mono:2176,NUMDATE,"Šiesty kandidát rieši rovnaké voľby a dvojicu kandidátov, ale uvádza odlišné konečné súčty. OCR porovnáva dva priebežné stavy s odstupom deviatich minút."
+mono:22070,NEARDUP,agreed
+mono:22162,IMG,agreed
+mono:23014,WEAK,agreed
+mono:23015,NEARDUP,agreed
+mono:23553,WEAK,agreed
+mono:2397,IMG,agreed
+mono:25295,TOPIC,"Miesto, farba svetla aj smer letu sú v preklade stále rozpoznateľné. Výsledky sa venujú iným úkazom."
+mono:25550,TRANS,agreed
+mono:25703,IMG,"Autor odkazuje na video. Opis neuvádza totožnosť zadržaného ani údajné spojenie s FBI a žiadny kandidát túto otázku neoveruje."
+mono:25801,NEARDUP,agreed
+mono:25808,NEARDUP,agreed
+mono:25960,NEARDUP,agreed
+mono:27121,NEARDUP,agreed
+mono:27976,NEARDUP,agreed
+mono:28003,WEAK,agreed
+mono:3619,NEARDUP,agreed
+mono:4369,TOPIC,"Výsledky spája motív odchodu do vojny. Opisujú však iné rozlúčky a filmové scény bez preukázateľnej väzby na záber mariňáka."
+mono:4739,TOPIC,agreed
+mono:4932,MULTI,"Viacerí kandidáti preverujú osobitné obvinenie členov RSS. Referencia rieši policajný zásah a najbližší kandidát opisuje bihársku nahrávku z iného roku."
+mono:4953,IMG,agreed
+mono:5402,NEARDUP,agreed
+mono:5484,WEAK,agreed
+mono:5704,NEARDUP,agreed
+mono:5927,WEAK,agreed
+mono:6196,TOPIC,agreed
+mono:6361,NEARDUP,agreed
+mono:6389,NEARDUP,agreed
+mono:6583,IMG,agreed
+mono:6911,WEAK,agreed
+mono:7045,TOPIC,agreed
+mono:7052,IMG,agreed
+mono:7224,TOPIC,agreed
+mono:7229,NEARDUP,agreed
+mono:7473,TOPIC,"Zásah proti žene a prenasledovanie chlapca sú odlišné scény. Spojenie s čílskymi protestmi samo osebe nestačí na určenie tej istej udalosti."
+mono:7547,NUMDATE,agreed
+mono:7603,NEARDUP,agreed
+mono:7711,TOPIC,agreed
+mono:8195,NEARDUP,agreed
+mono:8650,NEARDUP,agreed
+mono:887,NEARDUP,agreed
+mono:9355,TOPIC,agreed
+mono:942,NEARDUP,agreed
+mono:959,NEARDUP,agreed
+mono:960,NEARDUP,agreed
+mono:9942,NEARDUP,agreed

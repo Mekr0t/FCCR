@@ -80,3 +80,25 @@ Labels are the PRIMARY label only; SECONDARY labels are not used for kappa (taxo
 - **TOPIC -> IMG** (1): `cross:751`
 - **TOPIC -> TRANS** (4): `cross:26449`, `mono:18238`, `mono:18754`, `mono:25295`
 - **TOPIC -> NUMDATE** (5): `cross:24374`, `mono:12139`, `mono:2176`, `mono:4369`, `mono:7473`
+
+## Main disagreement patterns
+
+Roman assigned TOPIC and Viktor assigned NUMDATE in five cases. The distinction was whether a candidate covered the same event with a conflicting detail, such as a vote count, or covered a separate event on the same subject. Roman assigned TOPIC and Viktor assigned TRANS in four cases, with one more case in the reverse direction. Here the question was whether translation or OCR had lost a detail needed to identify the claim. A wording error alone was insufficient when the identifying information survived elsewhere in the post.
+
+These counts describe the two human annotators’ (Roman and Viktor) independent decisions before adjudication.
+
+## Adjudication
+
+Final labels are in `adjudicated.csv` (171 cases, one final PRIMARY label and a short paraphrased rationale each). They were agreed by both annotators on an online call. All 148 agreed cases kept their label; of the 23 disagreements, 10 were resolved to Roman's label and 13 to Viktor's.
+
+| Final PRIMARY label | Cases |
+|---|---|
+| NEARDUP | 70 |
+| WEAK | 32 |
+| TOPIC | 29 |
+| IMG | 21 |
+| TRANS | 10 |
+| MULTI | 6 |
+| NUMDATE | 2 |
+| OTHER | 1 |
+| TRUNC | 0 |
