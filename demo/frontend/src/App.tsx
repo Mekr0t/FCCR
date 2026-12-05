@@ -1,7 +1,8 @@
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
-import { getHealth, search, Result, SearchResponse } from "./api";
+import { getConfig, getHealth, search, Result, SearchResponse } from "./api";
 
-const FEEDBACK_URL = import.meta.env.VITE_FEEDBACK_URL;
+// runtime value from /api/config; the build-time variable is only a fallback
+const BUILD_FEEDBACK_URL: string | undefined = import.meta.env.VITE_FEEDBACK_URL || undefined;
 const MIN_LEN = 3;
 const MAX_LEN = 1000;
 
@@ -54,7 +55,14 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<SearchResponse | null>(null);
   const [tookMs, setTookMs] = useState<number | null>(null);
+  const [feedbackUrl, setFeedbackUrl] = useState<string | undefined>(BUILD_FEEDBACK_URL);
   const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    getConfig()
+      .then((c) => setFeedbackUrl(c.feedback_url || BUILD_FEEDBACK_URL))
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     getHealth()
@@ -172,8 +180,8 @@ export default function App() {
 
       <footer>
         <span>Demo pre vzdelávacie účely; skóre je kosínusová podobnosť, nie dôkaz pravdivosti.</span>
-        {FEEDBACK_URL && (
-          <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">
+        {feedbackUrl && (
+          <a href={feedbackUrl} target="_blank" rel="noopener noreferrer">
             Dať spätnú väzbu
           </a>
         )}

@@ -8,8 +8,6 @@ WORKDIR /build
 COPY demo/frontend/package.json demo/frontend/package-lock.json ./
 RUN npm ci
 COPY demo/frontend/ ./
-ARG VITE_FEEDBACK_URL=""
-ENV VITE_FEEDBACK_URL=${VITE_FEEDBACK_URL}
 RUN npm run build
 
 # ---- stage 2: backend + built frontend ----
