@@ -1,0 +1,42 @@
+{
+  "track": "crosslingual",
+  "split": "dev",
+  "text_variant": "eng",
+  "model": "BAAI/bge-reranker-v2-m3",
+  "max_length": 512,
+  "batch_size": 16,
+  "device": "cuda",
+  "n_posts": 50,
+  "seed": 42,
+  "note": "wall clock per post: building the pair texts plus scoring its top-N pairs, no cache, one post at a time",
+  "per_n": {
+    "20": {
+      "mean_s": 0.06564798198640347,
+      "median_s": 0.05461219989228994,
+      "p90_s": 0.11344819981604815,
+      "max_s": 0.1432592999190092,
+      "pairs_per_post": [
+        20
+      ]
+    },
+    "50": {
+      "mean_s": 0.15238144000060858,
+      "median_s": 0.12023565010167658,
+      "p90_s": 0.293242699932307,
+      "max_s": 0.340196399949491,
+      "pairs_per_post": [
+        50
+      ]
+    },
+    "100": {
+      "mean_s": 0.2871298860013485,
+      "median_s": 0.24775079998653382,
+      "p90_s": 0.5319538000039756,
+      "max_s": 0.6600271000061184,
+      "pairs_per_post": [
+        100
+      ]
+    }
+  },
+  "gpu": "NVIDIA GeForce RTX 3080"
+}
