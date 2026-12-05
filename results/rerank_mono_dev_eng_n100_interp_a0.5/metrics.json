@@ -1,0 +1,103 @@
+{
+  "run_name": "rerank_mono_dev_eng_n100_interp_a0.5",
+  "model": "bge-reranker-v2-m3",
+  "model_id": "BAAI/bge-reranker-v2-m3",
+  "text_variant": "eng",
+  "pool": "per-language",
+  "split": "dev",
+  "track": "monolingual",
+  "candidates": "rrf_mono_dev_B_k10_wb0.3",
+  "rerank_n": 100,
+  "params": {
+    "method": "interp",
+    "alpha": 0.5
+  },
+  "headline_s_at_10": 0.8679473654862553,
+  "headline_mrr_at_10": 0.6088391752564143,
+  "headline_note": "monolingual: mean over languages; crosslingual: micro over posts",
+  "candidates_s_at_10": 0.8833017807725349,
+  "candidates_mrr_at_10": 0.6686644364423064,
+  "candidate_recall": {
+    "s_at_20": 0.9093637631732159,
+    "s_at_50": 0.9344856318264544,
+    "s_at_100": 0.9507485458416003
+  },
+  "metrics": {
+    "k": 10,
+    "s_at_k": 0.8566895822316235,
+    "mrr": 0.5833161256746661,
+    "n_posts": 1891,
+    "per_language": {
+      "ara": {
+        "s_at_k": 0.8589743589743589,
+        "mrr": 0.5489824989824991,
+        "n": 78
+      },
+      "deu": {
+        "s_at_k": 0.8313253012048193,
+        "mrr": 0.5142857142857142,
+        "n": 83
+      },
+      "eng": {
+        "s_at_k": 0.799163179916318,
+        "mrr": 0.44970445639901707,
+        "n": 478
+      },
+      "fra": {
+        "s_at_k": 0.9095744680851063,
+        "mrr": 0.7629939209726444,
+        "n": 188
+      },
+      "msa": {
+        "s_at_k": 0.8666666666666667,
+        "mrr": 0.5493197278911565,
+        "n": 105
+      },
+      "por": {
+        "s_at_k": 0.8344370860927153,
+        "mrr": 0.5300286450120887,
+        "n": 302
+      },
+      "spa": {
+        "s_at_k": 0.8910569105691057,
+        "mrr": 0.659247644857401,
+        "n": 615
+      },
+      "tha": {
+        "s_at_k": 0.9523809523809523,
+        "mrr": 0.8561507936507937,
+        "n": 42
+      }
+    },
+    "macro_avg_s_at_k": 0.8679473654862553,
+    "macro_mrr": 0.6088391752564143
+  },
+  "scoring": {
+    "n": 189100,
+    "n_cached": 189100,
+    "n_scored": 0,
+    "score_s": 0.0,
+    "s_per_scored_pair": null,
+    "device": "cuda"
+  },
+  "timing": {
+    "rerank_s": 0.1342787742614746
+  },
+  "config": {
+    "run_name": "rerank_mono_dev_eng_n100_interp_a0.5",
+    "data_dir": "data/raw/semeval2025_task7_data/train_dev_sets",
+    "track": "monolingual",
+    "eval_split": "dev",
+    "candidates": "rrf_mono_dev_B_k10_wb0.3",
+    "model": "BAAI/bge-reranker-v2-m3",
+    "model_label": "bge-reranker-v2-m3",
+    "max_length": 512,
+    "batch_size": 16,
+    "k": 10,
+    "top_n": 100,
+    "text_variant": "eng",
+    "rerank_n": 100,
+    "method": "interp",
+    "alpha": 0.5
+  }
+}

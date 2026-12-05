@@ -51,6 +51,9 @@ COMBO_KEYS = DENSE_KEYS | _cfg_keys_read(os.path.join(ROOT, "scripts", "run_dens
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 sys.path.insert(0, ROOT)
 from run_dense_combo import COMBOS  # noqa: E402
+RERANK_KEYS = _cfg_keys_read(os.path.join(ROOT, "scripts", "run_rerank.py"))
+RERANK_REQUIRED = ["run_name", "data_dir", "track", "eval_split", "candidates", "text_variant", "model",
+                   "model_label", "rerank_n", "method", "k", "top_n"]
 
 
 def _load(path):
@@ -64,6 +67,10 @@ def _is_fusion(name, cfg):
 
 def _is_temporal(name, cfg):
     return name.startswith("temporal_") or "base_run" in cfg
+
+
+def _is_rerank(name, cfg):
+    return name.startswith("rerank_") or "candidates" in cfg
 
 
 def _is_dense(name, cfg):
@@ -86,6 +93,7 @@ def test_derived_key_sets_are_sane():
     assert {"run_name", "data_dir", "text_variant", "k", "top_n", "track", "eval_split", "analyzer"} <= BM25_KEYS
     assert set(DENSE_REQUIRED) <= DENSE_KEYS
     assert "analyzer" not in DENSE_KEYS  # run_dense.py does not read the BM25 analyzer
+    assert set(RERANK_REQUIRED) <= RERANK_KEYS
 
 
 def test_config_loads_as_mapping(config):
@@ -219,6 +227,8 @@ def test_dense_or_bm25_keys(config):
     fname, stem, cfg = config
     if _is_fusion(stem, cfg) or _is_temporal(stem, cfg):
         pytest.skip("fusion/temporal config")
+    if _is_rerank(stem, cfg):
+        pytest.skip("rerank config, see test_rerank_config")
     dense = _is_dense(stem, cfg)
     if dense:
         assert "model" in cfg and stem.startswith("dense_"), f"{fname}: dense configs need model and a dense_ name"
@@ -243,3 +253,28 @@ def test_combo_configs_have_a_valid_combo(config):
     if cfg["combo"].startswith("both_chunk"):
         assert cfg.get("chunk_size", 450) + 2 + 16 <= cfg.get("max_seq_length", 512), f"{fname}: chunks must fit max_seq_length"
         assert 0 <= cfg.get("chunk_overlap", 50) < cfg.get("chunk_size", 450), f"{fname}: bad chunk_overlap"
+
+
+def test_rerank_config(config):
+    fname, stem, cfg = config
+    if not _is_rerank(stem, cfg):
+        pytest.skip("not a rerank config")
+    assert stem.startswith("rerank_") and "candidates" in cfg, f"{fname}: rerank configs need a rerank_ name and candidates"
+    missing = [k for k in RERANK_REQUIRED if k not in cfg]
+    assert not missing, f"{fname}: rerank config missing {missing}"
+    unknown = sorted(set(cfg) - RERANK_KEYS)
+    assert not unknown, f"{fname}: keys not read by run_rerank.py: {unknown}"
+    assert cfg["k"] == 10 and isinstance(cfg["top_n"], int) and cfg["top_n"] >= 100, f"{fname}: k must be 10, top_n >= 100"
+    assert isinstance(cfg["rerank_n"], int) and cfg["k"] <= cfg["rerank_n"] <= cfg["top_n"], f"{fname}: need k <= rerank_n <= top_n"
+    assert cfg["method"] in {"ce", "rrf", "interp"}, f"{fname}: method {cfg['method']!r}"
+    if cfg["method"] == "rrf":
+        assert isinstance(cfg.get("rrf_k"), int) and cfg["rrf_k"] > 0, f"{fname}: rrf needs a positive int rrf_k"
+        assert cfg.get("w_ce", 1.0) > 0 and cfg.get("w_fusion", 1.0) > 0, f"{fname}: rrf weights must be positive"
+    if cfg["method"] == "interp":
+        assert 0.0 <= cfg.get("alpha", 0.5) <= 1.0, f"{fname}: alpha must be in [0, 1]"
+    names = {os.path.splitext(os.path.basename(p))[0] for p in CONFIG_FILES}
+    assert cfg["candidates"] in names, f"{fname}: candidate run {cfg['candidates']} has no config in configs/"
+    # candidates must come from the same track and split as the rerank run
+    tok = "mono" if cfg["track"] == "monolingual" else "cross"
+    assert f"_{tok}_" in cfg["candidates"] and f"_{cfg['eval_split']}_" in cfg["candidates"], (
+        f"{fname}: candidates {cfg['candidates']} are from another track or split")
