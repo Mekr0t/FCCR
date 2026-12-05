@@ -30,6 +30,10 @@ Task: [SemEval-2025 Task 7](https://disai.eu/semeval-2025/) · overview paper: [
 
 The initial test pass ignored the test posts' text timestamps, so LLR was inactive. After fixing the parser, the two frozen LLR runs were repeated using the saved RRF inputs, the same prior and the same weight. In the existing date window, usable timestamps were available for 2,698 of 4,276 mono posts and 2,672 of 4,000 cross posts. The dev ablations and the test protocol are documented in [`docs/final_config.md`](docs/final_config.md).
 
+## Demo
+
+A public-demo-ready web app (FastAPI backend + React/TypeScript frontend, one Docker container) that returns the top-10 matching fact-checks for a pasted claim as links with score, date and language; it shows no dataset text. See [`demo/README.md`](demo/README.md) for the local run, Docker and the planned Hugging Face Space deployment (issue #13).
+
 ## Team rules (short version)
 
 Full rules: **[CONTRIBUTING.md](CONTRIBUTING.md)**. Read them before your first PR.

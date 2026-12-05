@@ -1,0 +1,10 @@
+# keep the build context tiny and free of data
+*
+!demo/__init__.py
+!demo/backend/**
+!demo/frontend/**
+demo/frontend/node_modules
+demo/frontend/dist
+**/node_modules
+**/dist
+**/__pycache__
