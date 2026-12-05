@@ -69,6 +69,7 @@ Some warnings are expected and harmless. Their presence does not mean the run fa
 - The Hugging Face cache warns that symlinks are not supported on Windows. No action is needed.
 - Hugging Face warns about unauthenticated requests to the Hub. No action is needed for the public models used here.
 - `Token indices sequence length is longer than the specified maximum sequence length`: long posts and fact-checks are truncated to 512 tokens, as in the reported runs.
+
 BM25 runs need only a CPU.
 
 ### Data layout
