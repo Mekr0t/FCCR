@@ -47,8 +47,8 @@ Install Python 3.13 first; on Windows, `py -3.13 --version` must find that runti
 If `py` is not recognised at all (for example, Python was installed with winget or from the Microsoft Store and the launcher is not on the PATH of your terminal), skip the launcher and use one of these:
 
 - `python --version` shows 3.13: run `python -m venv .venv`.
-- Otherwise, call the 3.13 interpreter by its full path, for example (the exact folder depends on how Python was installed):
-  `"C:\Users\<you>\AppData\Local\Programs\Python\Python313\python.exe" -m venv .venv`
+- Otherwise, call the 3.13 interpreter by its full path, for example in PowerShell (the call operator `&` is required there; the exact folder depends on how Python was installed):
+  `& "C:\Users\<you>\AppData\Local\Programs\Python\Python313\python.exe" -m venv .venv`
 
 ```bash
 py -3.13 -m venv .venv            # Windows (python3.13 -m venv .venv elsewhere; see the fallbacks above)
