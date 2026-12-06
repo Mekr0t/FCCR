@@ -1,0 +1,11 @@
+# Container requirements (CPU). torch is installed first from the CPU index in demo/Dockerfile:
+#   pip install torch==2.11.0 --extra-index-url https://download.pytorch.org/whl/cpu
+# Versions match the repository's requirements.txt.
+sentence-transformers==6.1.0
+transformers==5.19.0
+tokenizers==0.23.3
+safetensors==0.8.0
+huggingface_hub==1.33.0
+numpy==2.5.4
+fastapi==0.165.2
+uvicorn==0.55.0
