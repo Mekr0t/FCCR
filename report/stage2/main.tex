@@ -29,11 +29,11 @@
 \maketitle
 
 \begin{abstract}
-Pre príspevok zo sociálnej siete vyhľadávame zodpovedajúce overené tvrdenia v~tom istom alebo v~inom jazyku. Na lexikálny BM25 a hustý mE5-large z~prvej etapy nadväzujeme váženou fúziou poradí, kombináciou skóre z~viacerých textových variantov a časovým preusporiadaním. Po oprave načítania časových značiek dosahuje zmrazený systém na oficiálnom teste \sat{} $0{,}9325$ v~monolingválnej a $0{,}7608$ v~medzijazykovej úlohe. Časové preusporiadanie zvyšuje \sat{} v~oboch úlohách pri retrospektívnom párovaní. Obmedzenie na overenia dostupné v~čase príspevku hodnotíme na vývojovej množine.
+Pre príspevok zo sociálnej siete hľadáme overené tvrdenia (fact-checky) v~tom istom alebo v~inom jazyku. Systém z~prvej etapy, lexikálny BM25 a hustý model mE5-large, sme rozšírili o~váženú fúziu poradí, o~kombináciu skóre z~pôvodného textu a jeho prekladu a o~preusporiadanie podľa času publikovania. Zmrazený systém dosiahol na oficiálnom teste \sat{} $0{,}9325$ v~monolingválnej a $0{,}7608$ v~medzijazykovej úlohe, čo je o~4,6, resp. 8,0 percentuálneho bodu viac než model mE5 z~prvej etapy. Časový signál pomáha najmä pri spätnom párovaní; ak sú dostupné iba overenia publikované pred príspevkom, jeho prínos sa na vývojovej množine nepotvrdil. Analýza 171 zlyhaní s~dvoma nezávislými anotátormi ($\kappa = 0{,}821$) ukázala, že približne 41\,\% chýb tvoria prípady, keď je v~top~10 iný, rovnako platný fact-check.
 \end{abstract}
 
 \section{Úloha a protokol}
-Pre každý príspevok systém vráti zoradené fact-checky. Relevantnosť určujú referenčné páry úlohy SemEval-2025 Task~7 \citep{peng-etal-2025-semeval}. V~monolingválnej úlohe prehľadávame množinu faktických overení priradenú danému jazyku, v~medzijazykovej úlohe je fond spoločný. Vstup na strane príspevku tvorí text a dostupný OCR text, na strane fact-checku overované tvrdenie a titulok. Používame originál (\texttt{orig}), anglický preklad (\texttt{eng}) alebo ich spojenie (\texttt{both}).
+Pre každý príspevok systém vráti zoradené fact-checky. Relevantnosť určujú referenčné páry úlohy SemEval-2025 Task~7 \citep{peng-etal-2025-semeval}. V~monolingválnej úlohe prehľadávame množinu faktických overení priradenú danému jazyku, v~medzijazykovej úlohe sa prehľadáva spoločná množina pre všetky jazyky. Vstup na strane príspevku tvorí text a dostupný OCR text, na strane fact-checku overované tvrdenie a titulok. Používame originál (\texttt{orig}), anglický preklad (\texttt{eng}) alebo ich spojenie (\texttt{both}).
 
 \sat{} je podiel príspevkov, pre ktoré sa medzi prvými desiatimi výsledkami nachádza aspoň jeden referenčný fact-check. MRR@10 je priemer prevráteného poradia prvého takého výsledku, s~nulou pri neúspechu. V~monolingválnej úlohe uvádzame makropriemer po jazykoch, v~medzijazykovej úlohe mikropriemer po príspevkoch. Kontrola oficiálnym skórovaním používa \sat{}.
 
@@ -52,17 +52,17 @@ Každý track používa dva lexikálne varianty BM25 a jeden hustý rebríček. 
 Váha každého BM25 rebríčka je $0{,}3$ a hustého $1$. Konštanta $k$ je v~mono $10$ a v~cross $60$. Pre ďalší krok ponecháme najvyššie hodnotených 100 kandidátov.
 
 \paragraph{Časový signál.}
-Pre kandidáta $d$ je $\Delta t$ rozdiel času príspevku a najstaršieho platného času jeho fact-checku, v~dňoch. V~trénovacích dvojiciach s~dátumom bol pre relevantné páry typický fact-check publikovaný krátko po príspevku. Histogramový model pre každý track porovnáva výskyt časových rozdielov v~referenčných pároch a v~ťažkých negatívach z~mE5. LLR je logaritmus pomeru týchto pravdepodobností pre priehradku $\Delta t$. K skóre RRF normalizovanému najvyšším RRF skóre pre daný príspevok pripočítame $0{,}1$-násobok LLR. Pri chýbajúcom čase je časový príspevok nulový. Fúzia rozhoduje o~kandidátoch a časový krok mení ich poradie.
+Pre kandidáta $d$ je $\Delta t$ rozdiel času príspevku a najstaršieho platného času jeho fact-checku, v~dňoch. V~trénovacích dvojiciach s~dátumom bol pre relevantné páry typický fact-check publikovaný krátko po príspevku. Histogramový model pre každý track porovnáva výskyt časových rozdielov v~referenčných pároch a v~ťažkých negatívach z~mE5. LLR je logaritmus pomeru týchto pravdepodobností pre priehradku $\Delta t$. K skóre RRF normalizovanému najvyšším RRF skóre pre daný príspevok pripočítame $0{,}1$-násobok LLR. Pri chýbajúcom čase je časový príspevok nulový. Fúzia teda určuje, ktorí kandidáti sa do zoznamu dostanú, a časový signál potom mení len ich poradie.
 
 \section{Experimenty a výsledky}
 \begin{table}[htbp]
 \centering\small
-\caption{Ablácie na dev. MRR je MRR@10. Riadky pre okná, spájanie textových variantov a cross-enkodér predstavujú samostatné experimenty.}
+\caption{Ablácie na dev. MRR je MRR@10. Riadky pre okná, spájanie textových variantov a cross-encoder predstavujú samostatné experimenty.}
 \label{tab:dev}
 \input{tables/dev.tex}
 \end{table}
 
-Tabuľka~\ref{tab:dev} sleduje celý vývoj systému. Prvá fúzia pomohla v~oboch úlohách. Na medzijazykovom dev samotné priemerovanie \texttt{orig} a \texttt{eng} skóre výrazne zlepšilo mE5. Interpolácia s~cross-enkodérom mierne zvýšila \sat{}, pričom MRR@10 v~oboch úlohách kleslo. Finálny systém preto používa fúziu s~časovým signálom. Dotrénovanie mE5 sa pred zmrazením konfigurácie nedokončilo. Nová fúzia s~LLR je v~mono na úrovni staršej fúzie s~LLR, v~cross má vyššie \sat{} aj MRR@10.
+Tabuľka~\ref{tab:dev} sleduje celý vývoj systému. Prvá fúzia pomohla v~oboch úlohách. Na medzijazykovom dev samotné priemerovanie \texttt{orig} a \texttt{eng} skóre výrazne zlepšilo mE5. Interpolácia s~cross-encoderom mierne zvýšila \sat{}, pričom MRR@10 v~oboch úlohách kleslo. Finálny systém preto používa fúziu s~časovým signálom. Dotrénovanie mE5 sa pred zmrazením konfigurácie nedokončilo. Nová fúzia s~LLR je v~mono na úrovni staršej fúzie s~LLR, v~cross má vyššie \sat{} aj MRR@10.
 
 Obrázok~\ref{fig:dev-ablation} ukazuje, ako jednotlivé kroky finálneho systému menili \sat{} na dev v~oboch úlohách.
 \begin{figure}[tbp]
@@ -96,7 +96,7 @@ Oficiálny mono test zahŕňa poľštinu a turečtinu, ktoré v~mono dev neboli 
 \label{tab:cross}
 \input{tables/crosslingual.tex}
 \end{table}
-Medzijazykový rozklad v~tabuľke~\ref{tab:cross} zoskupuje príspevky podľa automaticky určeného jazyka vstupu. Kandidáti stále pochádzajú zo spoločného fondu. Najväčšie skupiny sú hindčina (po pridaní LLR \sat{} $0{,}6842$) a angličtina ($0{,}7906$), preto majú výrazný vplyv na mikropriemer. Veľmi malé skupiny môžu zahŕňať aj nepresnú identifikáciu jazyka a jediný príspevok v~nich výrazne mení skóre.
+Medzijazykový rozklad v~tabuľke~\ref{tab:cross} zoskupuje príspevky podľa automaticky určeného jazyka vstupu. Kandidáti stále pochádzajú zo spoločnej množiny fact-checkov. Najväčšie skupiny sú hindčina (po pridaní LLR \sat{} $0{,}6842$) a angličtina ($0{,}7906$), preto majú výrazný vplyv na mikropriemer. Veľmi malé skupiny môžu zahŕňať aj nepresnú identifikáciu jazyka a jediný príspevok v~nich výrazne mení skóre.
 
 \section{Analýza chýb a limity}
 \begin{table}[htbp]
@@ -141,7 +141,7 @@ Spätná väzba viedla k~úpravám README: pribudol postup vytvorenia prostredia
 \label{sec:demo}
 Verejné demo prijme tvrdenie alebo príspevok v~ľubovoľnom jazyku a vráti desať najpodobnejších fact-checkov. Pri každom uvádza poradie, kosínusové skóre, dátum, jazyk a odkaz na verejný fact-check. Rozhranie je v~angličtine a slovenčine. Podľa výsledkov nemožno usudzovať pravdivosť tvrdenia, ide len o~podobnosť.
 
-Demo je zámerne len husté jadro systému, nie celý finálny reťazec. Dotaz zakóduje zero-shot mE5-large a presné vyhľadávanie prebieha nad predpočítanými pasážovými embeddingmi fondu medzijazykového testu (272\,447 fact-checkov). BM25, fúzia, preusporiadanie ani časový signál sa v~deme nepoužívajú.
+Demo je zámerne len husté jadro systému, nie celý finálny reťazec. Dotaz zakóduje zero-shot mE5-large a presné vyhľadávanie prebieha nad predpočítanými pasážovými embeddingmi množiny fact-checkov medzijazykového testu (272\,447 fact-checkov). BM25, fúzia, preusporiadanie ani časový signál sa v~deme nepoužívajú.
 
 Demo nezobrazuje, neukladá ani v~obraze nedistribuuje žiadny text datasetu. Obsahuje len identifikátory, embeddingy vo formáte fp16, dátumy, URL a kódy jazykov. Tieto dáta sú v~súkromnom repozitári datasetov na Hugging Face a aplikácia ich načíta pri štarte. Texty dotazov sa nelogujú. Proti zneužitiu je zavedený limit požiadaviek na klienta, strop súbežných vyhľadávaní a bezpečnostné hlavičky.
 
@@ -150,6 +150,12 @@ Hugging Face Docker Spaces už vyžadujú platený plán PRO (odpoveď HTTP 402)
 Kontrola nasadenia zo 6.~decembra 2026 potvrdila, že príliš krátky dotaz vracia chybu 422, vyhľadávanie vráti 10 výsledkov s~bezpečnostnými hlavičkami, 7 z~25 rýchlych požiadaviek dostalo odpoveď 429 a v~logoch nie je text dotazov ani IP adresy klientov.
 
 Stav: testovanie 2 až 3 používateľmi mimo tímu cez štruktúrovaný formulár a jedna zmena podľa ich spätnej väzby sú zatiaľ len plánované. Ich výsledky nie sú súčasťou tejto verzie správy. Po hodnotení demo odstránime.
+
+\section{Záver}
+\label{sec:conclusion}
+Finálny systém spája dva varianty BM25 a model mE5-large, ktorého skóre priemerujeme cez pôvodný text a preklad. Poradia kombinuje vážená fúzia RRF a výsledok preusporiada časový signál LLR naučený na trénovacích dátach. Na oficiálnom teste dosiahol \sat{} $0{,}9325$ (MRR@10 $0{,}7924$) v~monolingválnej a $0{,}7608$ (MRR@10 $0{,}4660$) v~medzijazykovej úlohe, teda o~4,6 a 8,0 percentuálneho bodu viac než mE5 z~prvej etapy. Monolingválny výsledok je nad publikovaným desiatym miestom, medzijazykový tesne pod ním. Najviac pomohli fúzia a časový signál. Ten však zodpovedá spätnému párovaniu, keď môžeme využiť aj fact-checky publikované po príspevku; pri obmedzení na overenia dostupné v~čase príspevku sa jeho prínos na dev nepotvrdil. Analýza chýb ukázala, že približne dve pätiny zlyhaní tvoria prípady s~iným, rovnako platným fact-checkom v~top~10, takže skutočná užitočnosť systému môže byť vyššia, než naznačuje \sat{}.
+
+Nepomohlo preusporiadanie cross-encoderom bge-reranker-v2-m3: na dev nad fúziou mierne zvýšilo \sat{}, ale znížilo MRR@10, a nepotvrdilo sa ani ako oprava kategórie TOPIC na odloženej polovici dev. Okná nad dlhými príspevkami zlepšili iba malú skupinu orezaných príspevkov a na celom dev sa takmer neprejavili. Pred zmrazením konfigurácie sme nestihli dotrénovať mE5 s~ťažkými negatívami (\href{https://github.com/Mekr0t/FCCR/issues/8}{\#8}) ani spojiť viac embedderov (\href{https://github.com/Mekr0t/FCCR/issues/15}{\#15}). Tieto kroky spolu s~časovým signálom, ktorý pracuje iba s~overeniami dostupnými v~čase príspevku, považujeme za hlavné smery ďalšej práce.
 
 \bibliography{../../docs/references}
 \clearpage

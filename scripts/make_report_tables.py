@@ -265,7 +265,7 @@ STAGE2_RUNS = {
         ("mE5-large, maximum cez okná", "dense_mono_dev_both_chunkmax", "dense_cross_dev_both_chunkmax"),
         ("mE5-large, spájanie textových variantov", "dense_mono_dev_origeng_both_mean", "dense_cross_dev_origeng_mean"),
         ("RRF z S2-1", "rrf_mono_dev_B_k10_wb0.3", "rrf_cross_dev_B_k30_wb0.5"),
-        ("RRF + cross-enkodér, interpolácia", "rerank_mono_dev_eng_n20_interp_a0.3", "rerank_cross_dev_eng_n50_interp_a0.3"),
+        ("RRF + cross-encoder, interpolácia", "rerank_mono_dev_eng_n20_interp_a0.3", "rerank_cross_dev_eng_n50_interp_a0.3"),
         ("RRF + LLR z S2-5", "temporal_mono_dev_rrfB_llr_l0.1", "temporal_cross_dev_rrfB_llr_l0.3"),
         ("Finálna fúzia bez LLR", "rrf_mono_dev_D_k10_wb0.3", "rrf_cross_dev_C_k60_wb0.3"),
         ("Finálna fúzia + LLR", "temporal_mono_dev_rrfD_llr_l0.1", "temporal_cross_dev_rrfC_llr_l0.1"),
