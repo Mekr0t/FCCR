@@ -1,6 +1,6 @@
 \section{Systematická analýza chýb}
 \label{sec:erroranalysis}
-Táto časť je nadštandardná analýza výsledkov (bonus) a je oddelená od štandardného hodnotenia v~predchádzajúcich častiach. Neovplyvňuje žiadne uvedené \sat{} ani MRR@10. Taxonómiu príčin zlyhania sme zafixovali 27.~11.~2026, pred prvým pohľadom na zlyhania (verzia 1.0, dve doplnenia pravidiel verzií 1.1 a 1.2 pred začiatkom anotácie), a anotovali sme ju podľa protokolu v~\path{docs/error_taxonomy.md}.
+Táto časť je nadštandardná analýza výsledkov (bonus) a je oddelená od štandardného hodnotenia v~predchádzajúcich častiach. Neovplyvňuje žiadne uvedené \sat{} ani MRR@10. Taxonómiu príčin zlyhania sme zafixovali 27.~11.~2026, pred prvým pohľadom na zlyhania (verzia 1.0, dve doplnenia pravidiel verzií 1.1 a 1.2 pred začiatkom anotácie). Prípady zlyhania sme anotovali podľa protokolu v~\path{docs/error_taxonomy.md}.
 
 \paragraph{Taxonómia.}
 Prípad je dvojica (úloha, príspevok), pre ktorú sa medzi prvými desiatimi výsledkami nenachádza žiadny referenčný fact-check. Anotátor priradí jednu hlavnú (PRIMARY) kategóriu a voliteľne ďalšie. Ak sa hodí viac kategórií, hlavnou je prvá v~poradí
@@ -37,7 +37,7 @@ Dvaja anotátori (Roman Šafranko a Viktor Hančovský) označili všetkých $17
 
 \paragraph{Zhoda anotátorov.}
 Zhoda sa počíta len z~hlavných kategórií.
-\begin{table}[htbp]
+\begin{table}[H]
 \centering\small
 \caption{Zhoda hlavných kategórií pred adjudikáciou.}
 \label{tab:kappa}
@@ -52,7 +52,7 @@ Cross & 73 & $83{,}6\,\%$ & $0{,}782$ \\
 \end{tabular}
 \end{table}
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering\small
 \caption{Cohenovo $\kappa$ pre každú kategóriu osobitne (jedna proti ostatným) a počty pred adjudikáciou (R = Roman, V = Viktor).}
 \label{tab:kappacat}
@@ -75,7 +75,8 @@ OTHER & 1 & 1 & $1{,}000$ \\
 Najčastejšia nezhoda bola medzi TOPIC a NUMDATE (5~prípadov, Roman TOPIC, Viktor NUMDATE) a medzi TOPIC a TRANS (4~prípady, jeden opačne). Pri prvej dvojici išlo o~to, či kandidát pokrýva tú istú udalosť s~rozporným údajom, napríklad počtom hlasov, alebo inú udalosť na rovnakú tému. Pri druhej, či preklad alebo OCR stratili údaj potrebný na identifikáciu tvrdenia; samotná chyba vo formulácii nestačí, ak identifikačný údaj ostal inde v~príspevku. Nízke $\kappa$ pre NUMDATE a TRANS teda plynie z~nejasnej hranice týchto kategórií, nie z~ich zriedkavosti samej. $\kappa$ pre TRUNC je nulové, lebo Roman nepriradil kategóriu ani raz.
 
 \paragraph{Výsledné rozdelenie.}
-\begin{table}[htbp]
+Tabuľka~\ref{tab:final} uvádza hlavné kategórie po adjudikácii.
+\begin{table}[H]
 \centering\small
 \caption{Adjudikované hlavné kategórie ($171$ prípadov). Z~$23$ nezhôd sa $10$ vyriešilo v~prospech Romanovho označenia a $13$ Viktorovho.}
 \label{tab:final}
