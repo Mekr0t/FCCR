@@ -19,7 +19,9 @@ jobs:
       - name: No dataset / derived data / model weights in git
         run: |
           forbidden='(^|/)data/|semeval2025_task7_data|(^|/)(train_dev_sets|test_set)/|\.(csv|tsv|pkl|parquet|jsonl|npy|npz|faiss|safetensors|bin|pt|pth|ckpt|gguf|zip|7z)$|predictions\.json$|Projektove_zadanie\.pdf$'
-          hits=$(git ls-files | grep -E "$forbidden" || true)
+          # S2-6b annotation sheets (ids, labels, paraphrased notes only; no dataset text) are allowed (issue #32, team decision 2026-12-05)
+          allowed='^results/error_analysis/(annotations_[a-z]+|adjudicated)\.csv$'
+          hits=$(git ls-files | grep -E "$forbidden" | grep -vE "$allowed" || true)
           if [ -n "$hits" ]; then
             echo "::error::Forbidden files are tracked (dataset licence / artifacts):"
             echo "$hits"
