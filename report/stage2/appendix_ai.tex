@@ -241,6 +241,36 @@ from Slovak marked.
   {A pre-registered plan, a script, a configuration and tests for tuning on the analysis half of dev and one evaluation of the selected configuration on the held-out half, including a diagnosis of the annotated cases.}
   {The plan was committed before any score. Selection and the held-out base were recomputed by the judge, the test split was not used, and the test suite passed. Held-out S@10 rose by one to two posts while MRR@10 fell.}
 
+\aiusageentry{68}{Public demo: backend, frontend and image}
+  {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude judge)}
+  {Prompt summary (translated from Slovak). Start the public demo. After comparing Gradio with React, the human chose a FastAPI and React/TypeScript app, approved the new packages, and stated that the team agrees to upload derived data (embeddings, ids, dates, URLs, language codes, no dataset text) to a private Hugging Face dataset repository.}
+  {An export script for text-free assets, a FastAPI search backend with no query logging, a React frontend, a Docker image, tests and the demo documentation.}
+  {Unit tests with fake encoders and assets passed. The backend ran on CPU and GPU with synthetic queries written by the agent, and responses carried only rank, id, score, date, URL and language. The frontend type check and build passed and the image ran locally. A judge passed it (5/5) and noted that rate limiting was still missing.}
+
+\aiusageentry{69}{Independent reproduction record and README fixes}
+  {Claude Code (Claude Opus 5.5 and Claude Haiku 5.5, with a Claude judge)}
+  {Prompt summary (translated from Slovak). The human pasted the written report of an outside reproducer and his package list. Document the reproduction, fix the README from the reproducer's recommendations and log the work.}
+  {A reproduction document with the environment, deltas, timings, snags and the reproducer's AI use, plus README changes to Setup (venv fallback, PowerShell prompt, expected warnings) and the Stage~2 section (tolerances, timings, link).}
+  {Reproduced values were compared with the stored metrics and all were within tolerance. The largest exact difference in S@10 on the four final configurations was 0.0005. The package list matched the 17 pins. A judge passed it (4/5), and two small wording and formatting fixes followed.}
+
+\aiusageentry{70}{Demo abuse protection and packaging}
+  {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude judge)}
+  {Prompt summary (translated from Slovak). After the judge noted the missing rate limit, focus on deployment and proceed with the deployment preparation.}
+  {A per-client rate limit, a concurrency cap with a bounded queue, security headers, a runtime feedback-link setting, a script that stages a clean Hugging Face Space folder, tests and a deployment procedure.}
+  {Unit tests covered 429, 503, headers, proxy handling and the absence of query text and addresses in logs. The type check, the frontend build and a local run with synthetic queries passed, and the staged folder built as an image. A judge passed it (5/5) and its minor notes were applied.}
+
+\aiusageentry{71}{Bilingual demo frontend}
+  {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude judge)}
+  {Prompt summary (translated from Slovak). The frontend looks boring, so improve it. The human added that the interface must also be available in English.}
+  {A redesigned frontend split into components, with English and Slovak strings in one dictionary, a language switch, result cards with a similarity bar, loading and error states, and light and dark modes.}
+  {The type check, the build and the 23 backend tests passed, and the build had no inline script. No visual browser check was done by the worker. A judge passed it (5/5), and the switch labels were changed following its note.}
+
+\aiusageentry{72}{README PowerShell fix}
+  {Claude Code (Claude Opus 5.5 and Claude Haiku 5.5, with a Claude judge)}
+  {Prompt summary (translated from Slovak). Apply the PR \#43 review request to add the PowerShell call operator to the README example that runs Python by its full path.}
+  {Two README lines in the Setup section.}
+  {Both command strings were checked with the PowerShell parser. The version without the operator gave two errors and the version with it gave none. A judge passed it (5/5).}
+
 \aiusageentry{73}{Review follow-up for the error-analysis section}
   {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude reviewer)}
   {Prompt summary (translated from Slovak). Apply the review of PR \#44: say in the introduction that the failure cases were annotated according to the protocol, and fix the table placement in the committed PDF.}
@@ -252,5 +282,17 @@ from Slovak marked.
   {Prompt summary (translated from Slovak). Yes, S2-6c (its held-out evaluation and report section) goes into the submission; apply the review of PR \#44 and open the pull request for S2-6c.}
   {Merged the review follow-up into the S2-6c branch, added a Slovak subsection with the tuning, the one-time held-out result and an honest interpretation (S@10 gain of one to two posts, lower MRR@10, fix not adopted), and opened the pull request.}
   {Every table number was compared with the committed result files. The report built without undefined references or overfull boxes. No dataset text was read and no model was run.}
+
+\aiusageentry{75}{Azure deployment of the demo}
+  {Claude Code (Claude Opus 5.5, no subagents and no judge)}
+  {Prompt summary (translated from Slovak). Creating a Hugging Face Docker Space failed with 402 Payment Required. The human asked for the options, then asked the assistant to prepare the deployment on their Azure for Students account and run it for them.}
+  {A deployment script with deploy, token, status, check and down actions, an Azure section in the demo documentation, and the first live deployment. The human entered the read token in their own terminal.}
+  {The script's check action on the live app returned 422 for a too-short query, 10 results with security headers, 7 of 25 rapid requests answered 429, and no query text or client address in 14 log entries. No judge ran, the page was not checked visually by the assistant, and costs were not measured.}
+
+\aiusageentry{76}{Submission check, appendix completion and report sections}
+  {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude judge)}
+  {Prompt summary (translated from Slovak). Apart from the feedback form and the demo iteration, is everything ready for submission? The main session found that PR \#45 had been merged into the report branch after that branch reached main, that the appendix lacked records 68 to 72 and 75, and that the report described neither the demo nor the independent reproduction. The human answered to do all the points.}
+  {A worker completed the appendix, added short Slovak report paragraphs on the independent reproduction and the public demo, and wrote this record. Numbers were taken from the reproduction document, the demo documentation and PR \#46.}
+  {Records were compared with their sources, the report was rebuilt without errors, and the test suite was run. A judge result is added in the log.}
 \par
 \endgroup
