@@ -1,6 +1,6 @@
 \section{Systematická analýza chýb}
 \label{sec:erroranalysis}
-Táto časť je nadštandardná analýza výsledkov (bonus) a je oddelená od štandardného hodnotenia v~predchádzajúcich častiach. Neovplyvňuje žiadne uvedené \sat{} ani MRR@10. Pokrýva taxonómiu, anotáciu, zhodu anotátorov, adjudikáciu a opravu overenú na zadržanej polovici dev. Taxonómiu príčin zlyhania sme zafixovali 27.~11.~2026, pred prvým pohľadom na zlyhania (verzia 1.0, dve doplnenia pravidiel verzií 1.1 a 1.2 pred začiatkom anotácie). Prípady zlyhania sme anotovali podľa protokolu v~\path{docs/error_taxonomy.md}.
+Táto časť je nadštandardná analýza výsledkov (bonus) a je oddelená od štandardného hodnotenia v~predchádzajúcich častiach. Neovplyvňuje žiadne uvedené \sat{} ani MRR@10. Pokrýva taxonómiu, anotáciu, zhodu anotátorov, adjudikáciu a opravu vyhodnotenú na zadržanej polovici dev. Taxonómiu príčin zlyhania sme zafixovali 27.~11.~2026, pred prvým pohľadom na zlyhania (verzia 1.0, dve doplnenia pravidiel verzií 1.1 a 1.2 pred začiatkom anotácie). Prípady zlyhania sme anotovali podľa protokolu v~\path{docs/error_taxonomy.md}.
 
 \paragraph{Taxonómia.}
 Prípad je dvojica (úloha, príspevok), pre ktorú sa medzi prvými desiatimi výsledkami nenachádza žiadny referenčný fact-check. Anotátor priradí jednu hlavnú (PRIMARY) kategóriu a voliteľne ďalšie. Ak sa hodí viac kategórií, hlavnou je prvá v~poradí
@@ -103,7 +103,7 @@ Najväčšou kategóriou je NEARDUP: pri približne dvoch pätinách zlyhaní sa
 \paragraph{Limity a stav.}
 Vzorka má $171$ prípadov a pri malých kategóriách (NUMDATE, MULTI, OTHER) sú podiely nespoľahlivé. Pochádza len z~analytickej polovice dev a zo staršej verzie systému, nie z~testu ani zmrazenej konfigurácie. $\kappa$ sme počítali len z~hlavných kategórií, doplnkové sa do zhody nezahŕňajú. Oprava najčastejšej riešiteľnej kategórie (S2-6c, issue \#33) sa na zadržanej polovici dev nepotvrdila ako jasné zlepšenie a do finálneho systému nebola prijatá (časť~\ref{sec:topicfix}); táto časť preto nedokladá zlepšenie systému.
 
-\subsection{Oprava kategórie TOPIC a overenie na zadržanej polovici}
+\subsection{Oprava kategórie TOPIC a vyhodnotenie na zadržanej polovici}
 \label{sec:topicfix}
 \paragraph{Výber kategórie.}
 Z~adjudikovaných frekvencií (tabuľka~\ref{tab:final}) sme vybrali kategóriu, ktorú môže riešiť zmena poradia. NEARDUP nie je chyba systému, ale neúplnosť referencie, takže ju poradie nenapraví. WEAK (príliš málo obsahu v~príspevku) a IMG (obrázky nedostupné) sú limity vstupu, nie poradia. TOPIC (rovnaká téma, iné tvrdenie; $29$ prípadov, $17{,}0\,\%$) je najčastejšia kategória, ktorú zmena poradia teoreticky rieši. Výber potvrdil človek.
