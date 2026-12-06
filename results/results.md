@@ -257,3 +257,7 @@
 | rrf_cross_test_C_k60_wb0.3 | RRF(bm25+bm25both+mE5 orig+eng) | bm25eng+bm25both+e5origengmean | all | test | crosslingual | 0.7123 | 0.4062 | - |
 | temporal_mono_test_rrfD_llr_l0.1 | RRF D + temporal | rrfD+llr | per-language | test | monolingual | 0.9325 | 0.7924 | 0.9325 |
 | temporal_cross_test_rrfC_llr_l0.1 | RRF C + temporal | rrfC+llr | all | test | crosslingual | 0.7608 | 0.4660 | - |
+| s2-6c_mono_dev_heldout_base | temporal_mono_dev_rrfD_llr_l0.1 | rrf+llr | per-language | dev held-out half | monolingual | 0.9255 | 0.7174 | 0.9255 |
+| s2-6c_mono_dev_heldout_fix | bge-reranker-v2-m3 interp a=0.2 N=20 | eng | per-language | dev held-out half | monolingual | 0.9287 | 0.7055 | 0.9287 |
+| s2-6c_cross_dev_heldout_base | temporal_cross_dev_rrfC_llr_l0.1 | rrf+llr | all | dev held-out half | crosslingual | 0.7355 | 0.5033 | - |
+| s2-6c_cross_dev_heldout_fix | bge-reranker-v2-m3 interp a=0.3 N=20 | orig | all | dev held-out half | crosslingual | 0.7428 | 0.4811 | - |

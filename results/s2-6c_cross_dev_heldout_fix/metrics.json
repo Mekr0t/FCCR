@@ -1,0 +1,31 @@
+{
+  "run_name": "s2-6c_cross_dev_heldout_fix",
+  "split": "dev held-out half",
+  "track": "crosslingual",
+  "headline_s_at_10": 0.7427536231884058,
+  "headline_mrr_at_10": 0.48109759604324825,
+  "headline_note": "monolingual: mean over languages; crosslingual: micro over posts",
+  "n_posts": 276,
+  "metrics": {
+    "k": 10,
+    "s_at_k": 0.7427536231884058,
+    "mrr": 0.48109759604324825,
+    "n_posts": 276,
+    "per_language": {
+      "cross": {
+        "s_at_k": 0.7427536231884058,
+        "mrr": 0.48109759604324825,
+        "n": 276
+      }
+    },
+    "macro_avg_s_at_k": 0.7427536231884058,
+    "macro_mrr": 0.48109759604324825
+  },
+  "base_run": "temporal_cross_dev_rrfC_llr_l0.1",
+  "fix": {
+    "variant": "orig",
+    "n": 20,
+    "alpha": 0.3
+  },
+  "model": "BAAI/bge-reranker-v2-m3"
+}

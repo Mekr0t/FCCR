@@ -235,10 +235,22 @@ from Slovak marked.
   {A new Slovak report section with the taxonomy, sampling, protocol, agreement and adjudicated frequency tables, an interpretation and limitations, and these appendix entries.}
   {Table numbers were compared with the agreement report, the sample file and the adjudicated label counts. The report built without undefined references or overfull boxes. No dataset text was read or quoted.}
 
+\aiusageentry{67}{Cross-encoder fix for the TOPIC category}
+  {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude judge)}
+  {Prompt summary (translated from Slovak). The human chose the TOPIC category with cross-encoder reranking as the fix, and approved the model download and a GPU job of up to about an hour.}
+  {A pre-registered plan, a script, a configuration and tests for tuning on the analysis half of dev and one evaluation of the selected configuration on the held-out half, including a diagnosis of the annotated cases.}
+  {The plan was committed before any score. Selection and the held-out base were recomputed by the judge, the test split was not used, and the test suite passed. Held-out S@10 rose by one to two posts while MRR@10 fell.}
+
 \aiusageentry{73}{Review follow-up for the error-analysis section}
   {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude reviewer)}
   {Prompt summary (translated from Slovak). Apply the review of PR \#44: say in the introduction that the failure cases were annotated according to the protocol, and fix the table placement in the committed PDF.}
   {Reworded one introduction sentence, placed the agreement and final-distribution tables after their paragraphs, and rebuilt the report PDF.}
   {The report built without undefined references or overfull boxes. The text order of the error-analysis pages was checked in the rebuilt PDF. No numbers were changed and no dataset text was read.}
+
+\aiusageentry{74}{Report section and pull request for the TOPIC fix}
+  {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude reviewer)}
+  {Prompt summary (translated from Slovak). Yes, S2-6c (its held-out evaluation and report section) goes into the submission; apply the review of PR \#44 and open the pull request for S2-6c.}
+  {Merged the review follow-up into the S2-6c branch, added a Slovak subsection with the tuning, the one-time held-out result and an honest interpretation (S@10 gain of one to two posts, lower MRR@10, fix not adopted), and opened the pull request.}
+  {Every table number was compared with the committed result files. The report built without undefined references or overfull boxes. No dataset text was read and no model was run.}
 \par
 \endgroup
