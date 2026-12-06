@@ -1,0 +1,57 @@
+{
+  "note": "cases sampled from the older rrfB runs (agreement.md); hit = a gold fact-check in the top 10 of the frozen final base run / of the selected fix, analysis half",
+  "selected": {
+    "monolingual": {
+      "variant": "eng",
+      "n": 20,
+      "alpha": 0.2
+    },
+    "crosslingual": {
+      "variant": "orig",
+      "n": 20,
+      "alpha": 0.3
+    }
+  },
+  "per_category": {
+    "IMG": {
+      "cases": 21,
+      "base_hit": 0,
+      "fix_hit": 0
+    },
+    "MULTI": {
+      "cases": 6,
+      "base_hit": 0,
+      "fix_hit": 0
+    },
+    "NEARDUP": {
+      "cases": 70,
+      "base_hit": 12,
+      "fix_hit": 13
+    },
+    "NUMDATE": {
+      "cases": 2,
+      "base_hit": 1,
+      "fix_hit": 1
+    },
+    "OTHER": {
+      "cases": 1,
+      "base_hit": 0,
+      "fix_hit": 0
+    },
+    "TOPIC": {
+      "cases": 29,
+      "base_hit": 2,
+      "fix_hit": 3
+    },
+    "TRANS": {
+      "cases": 10,
+      "base_hit": 2,
+      "fix_hit": 2
+    },
+    "WEAK": {
+      "cases": 32,
+      "base_hit": 1,
+      "fix_hit": 1
+    }
+  }
+}
