@@ -22,3 +22,6 @@ stopwordsiso==0.7.1
 # public demo backend (demo/backend, issue #13)
 fastapi==0.165.2
 uvicorn==0.55.0
+# starlette's TestClient (tests/test_demo_backend.py) needs httpx; locally it comes with huggingface_hub,
+# which the CI install leaves out, so pin it explicitly (the version installed in .venv)
+httpx==0.28.1
