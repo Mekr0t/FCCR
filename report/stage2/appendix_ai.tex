@@ -210,5 +210,35 @@ from Slovak marked.
   {Prompt summary (translated from Slovak). Apply the review feedback and prepare the branch update command.}
   {Merged main, preserved both AI-use histories, and added the date bounds and dev ablation chart.}
   {Checked both merge parents, date coverage, the figure build and the rebuilt PDF.}
+
+\aiusageentry{63}{Annotation agreement script}
+  {Claude Code (Claude Opus 5.5 and Claude Haiku 5.5, with a Claude reviewer)}
+  {Prompt summary (translated from Slovak). Let us do the annotation. The humans label the sample; the agent only writes the agreement script.}
+  {A script that validates both annotation files and computes observed agreement, Cohen's kappa overall, per track and per category, and the confusion matrix. The agent did not see or suggest any label.}
+  {Fourteen unit tests, including hand-computed kappa values, passed. A smoke run on synthetic labels outside the repository worked, and the judge accepted the result against written criteria.}
+
+\aiusageentry{64}{Annotation validation and agreement}
+  {Claude Code (Claude Opus 5.5)}
+  {Prompt summary (translated from Slovak). The annotations are done; what now?}
+  {Validated both human annotation files, computed the agreement report and prepared an adjudication file. All labels were written by the two human annotators.}
+  {Both files passed validation with 171 cases each. A local overlap check found that no note quoted dataset text, and the log and the test suite were checked afterwards.}
+
+\aiusageentry{65}{Adjudication commit and review of the annotation branch}
+  {Claude Code (Claude Opus 5.5, with a Claude Sonnet 5.5 worker and a Claude reviewer)}
+  {Prompt summary (translated from Slovak). Report the status, re-review PR \#41, advise on demo hosting, and finish the adjudication files for S2-6b.}
+  {Committed the adjudicated labels and the agreement report, merged main into the annotation branch and corrected the annotator description. The final labels were agreed by the two human annotators on a call.}
+  {Counts-only checks of the adjudicated file against the sample ids, the taxonomy and the agreed cases. The log kept every line from main, the test suite passed, and the judge found no defects.}
+
+\aiusageentry{66}{Error-analysis report section}
+  {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude reviewer)}
+  {Prompt summary (translated from Slovak). Yes, start writing the section for the report.}
+  {A new Slovak report section with the taxonomy, sampling, protocol, agreement and adjudicated frequency tables, an interpretation and limitations, and these appendix entries.}
+  {Table numbers were compared with the agreement report, the sample file and the adjudicated label counts. The report built without undefined references or overfull boxes. No dataset text was read or quoted.}
+
+\aiusageentry{73}{Review follow-up for the error-analysis section}
+  {Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5, with a Claude reviewer)}
+  {Prompt summary (translated from Slovak). Apply the review of PR \#44: say in the introduction that the failure cases were annotated according to the protocol, and fix the table placement in the committed PDF.}
+  {Reworded one introduction sentence, placed the agreement and final-distribution tables after their paragraphs, and rebuilt the report PDF.}
+  {The report built without undefined references or overfull boxes. The text order of the error-analysis pages was checked in the rebuilt PDF. No numbers were changed and no dataset text was read.}
 \par
 \endgroup

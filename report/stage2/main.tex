@@ -10,6 +10,7 @@
 \usepackage[slovak,shorthands=off]{babel}
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{booktabs}
+\usepackage{float}
 \usepackage{graphicx}
 \usepackage{amsmath}
 \usepackage[hidelinks]{hyperref}
@@ -104,11 +105,13 @@ Medzijazykový rozklad v~tabuľke~\ref{tab:cross} zoskupuje príspevky podľa au
 \label{tab:errors}
 \input{tables/failures.tex}
 \end{table}
-Príspevky s~prvým relevantným kandidátom na pozícii 11 až 100 sú kandidátmi na zlepšenie preusporiadania. Pri chybe mimo top 100 musí zlepšenie vzniknúť už pri výbere kandidátov. Pridanie LLR môže relevantný výsledok posunúť do top 10 aj z~nej vytlačiť. Tabuľka~\ref{tab:errors} počíta oba prípady na rovnakých príspevkoch. Tieto počty opisujú miesto zlyhania v~pipeline. Taxonómia S2-6 navyše rozlišuje možné príčiny, napríklad poškodenie prekladu alebo OCR, rozhodujúci údaj mimo kontextového okna, rovnakú tému s~iným tvrdením alebo alternatívny platný fact-check. Pre tento report nemáme dokončenú nezávislú anotáciu ani odhad zhody anotátorov.
+Príspevky s~prvým relevantným kandidátom na pozícii 11 až 100 sú kandidátmi na zlepšenie preusporiadania. Pri chybe mimo top 100 musí zlepšenie vzniknúť už pri výbere kandidátov. Pridanie LLR môže relevantný výsledok posunúť do top 10 aj z~nej vytlačiť. Tabuľka~\ref{tab:errors} počíta oba prípady na rovnakých príspevkoch. Tieto počty opisujú miesto zlyhania v~pipeline. Taxonómia S2-6 navyše rozlišuje možné príčiny, napríklad poškodenie prekladu alebo OCR, rozhodujúci údaj mimo kontextového okna, rovnakú tému s~iným tvrdením alebo alternatívny platný fact-check. Systematická anotácia vzorky zlyhaní s~mierou zhody anotátorov je v~samostatnej časti~\ref{sec:erroranalysis}.
 
 Časový signál má uplatnenie pri retrospektívnom párovaní, napríklad pri spätnej kontrole moderátorskej fronty po vydaní nového fact-checku. Pri vyhľadávaní v~čase publikovania príspevku je taký fact-check ešte nedostupný. Dev experiment \href{https://github.com/Mekr0t/FCCR/pull/36}{S2-12} preto odfiltroval neskôr publikované položky a ponechal položky s~neznámym dátumom. Filter pracoval s~uloženou top 100 bez dopĺňania ďalších kandidátov. Prínos LLR z~retrospektívneho dev sa pri tomto filtri nepotvrdil.
 
 Ďalšími limitmi sú závislosť od kvality prekladov a OCR, tvrdý limit kontextu mE5, chýbajúce či nespoľahlivé dátumy a výber variantov na tej istej dev množine. Tabuľkové porovnanie s~leaderboardom vyjadruje číselné porovnanie na rovnakom splite. Systém sme do súťaže neodoslali.
+
+\input{error_analysis.tex}
 
 \section{Reprodukovateľnosť}
 Presné príkazy pre oba tracky, závislosti a očakávané výsledky sú v~README. Najprv sa vytvoria predikcie jednotlivých BM25 a mE5 vstupov, potom fúzia RRF a preusporiadanie s~fixným priorom \path{results/temporal/llr_prior.json}. Pri reprodukcii sa používajú zmrazené YAML-y a oficiálne dáta získané cez Zenodo. Predikcie a cache zostávajú lokálne. \path{results/results.md} eviduje behy a \path{results/<run>/metrics.json} obsahuje uložené metriky. Tabuľky znovu vytvorí \path{scripts/make_report_tables.py} s~voľbou \texttt{--stage2}. PDF sa zostaví spustením \texttt{tectonic main.tex} v~\path{report/stage2/}.
