@@ -51,6 +51,8 @@ The mounted HF cache avoids downloading the model (about 2.2 GB) on each start; 
 
 ## Deployment as a Hugging Face Docker Space
 
+**Note (2026-12-06):** Hugging Face now refuses to create Docker (and Gradio) Spaces on the free `cpu-basic` hardware without a PRO subscription (`402 Payment Required` on `hf repos create ... --space-sdk docker`). The demo is therefore deployed on Azure Container Apps (next section); the steps below still apply to an account with PRO.
+
 Free CPU Space (2 vCPU, 16 GB). Replace `<user>` with your HF user or organisation. The `hf` commands were checked against `hf --help` of huggingface_hub 1.33 (`hf repo create` still works but is deprecated in favour of `hf repos create`).
 
 1. **Log in** in your own terminal (never paste tokens into chats or commits): `hf auth login`, then `hf auth whoami`.
@@ -79,3 +81,18 @@ Free CPU Space (2 vCPU, 16 GB). Replace `<user>` with your HF user or organisati
 7. **Takedown after grading**: `hf repos delete <user>/fccr-demo --repo-type space` and `hf repos delete <user>/fccr-demo-data --repo-type dataset`, revoke the read token on huggingface.co/settings/tokens, and note the date in issue #13.
 
 The download path (`huggingface_hub.snapshot_download`, `repo_type="dataset"`) is implemented in `demo/backend/app.py` but has not been run against the Hub yet.
+
+## Deployment on Azure Container Apps (used for grading)
+
+`demo/deploy_azure.ps1` (Windows PowerShell 5.1 or PowerShell 7, Azure CLI logged in with `az login`) runs the same image as the Space. It uses the build context from `prepare_space.py`, so `DEMO_TRUST_PROXY=1` is set. The image is built with local Docker (Docker Desktop must be running) and pushed to Azure Container Registry. ACR Tasks (`az acr build`, the `-CloudBuild` switch) are refused on Azure for Students with `TasksOperationsNotAllowed`. The image holds no data and, by default, no model, which keeps the push small. At start-up the container downloads the model (about 2.2 GB) from Hugging Face and the text-free assets from the private HF dataset repo, which is created as in step 2 above. `-PreloadModel` bakes the model into the image instead. Defaults: region `germanywestcentral` (Azure for Students allows only a few regions, see `az policy assignment list`), resource group `fccr-demo-rg`, 3 vCPU / 6 GiB, exactly one replica (no cold starts), pull from the registry with a user-assigned identity (`AcrPull`, no registry password).
+
+1. `.\demo\deploy_azure.ps1 -Action deploy -DataRepo <user>/fccr-demo-data [-FeedbackUrl <https form url>]`. Azure requires a sign-in with MFA for create/update/delete operations from the CLI. If a create step fails with `AADSTS50076`, run `az logout`, then `az config set core.enable_broker_on_windows=false`, then `az login` in your own terminal and try again. This registers the resource providers and creates the group, registry, image, Container Apps environment and app. The app's `hf-token` secret is a placeholder at first. Running it again builds a new image and switches the existing app to it.
+2. `.\demo\deploy_azure.ps1 -Action token`. **Run it yourself in your own terminal.** It prompts with hidden input for a fine-grained HF token with read access to the dataset repo only, stores it as the app secret and rolls out a new revision so that the app reads it. The new Container Apps environments are of the Express kind, which refuses `az containerapp revision restart`, so the script changes a dummy env var `DEMO_RESTARTED_AT` instead. The token is never written to a file. The server opens port 7860 only after downloading the assets and loading the model, so the startup probe allows up to 11 minutes.
+3. `.\demo\deploy_azure.ps1 -Action status` shows the revisions, the URL (`https://<app>.<hash>.<region>.azurecontainerapps.io`) and `/api/health`.
+4. `.\demo\deploy_azure.ps1 -Action check` checks that the page loads, a 2-character query returns 422, a search returns results with the security headers, and 25 quick searches give some 429. It also checks that the last 300 log entries contain neither the test query text nor IPv4-like strings other than uvicorn's bind address `0.0.0.0` (only counts are printed). The logs are read with `--format json`, because the text format crashes `az` on Windows on the download progress bars (`charmap` codec error). Do not share the link until it prints `ALL CHECKS PASSED`.
+5. The feedback link can be set or changed later: `az containerapp update -n fccr-demo -g fccr-demo-rg --set-env-vars FEEDBACK_URL=<https form url>`. This creates a new revision, and the new revision downloads the assets again.
+6. **Takedown after grading:** `.\demo\deploy_azure.ps1 -Action down` deletes the whole resource group after you type its name. Then delete the HF dataset repo, revoke the read token and note the date in issue #13.
+
+Cost on Azure for Students credit: the app runs all the time (one replica, mostly idle), plus the Basic registry and a little Log Analytics. Check the actual amount in the Azure portal under Cost Management after the first day.
+
+First deployment (2026-12-06): `-Action check` passed. The page loaded; a 2-character query returned 422; a search returned 10 results with the three security headers; 25 quick searches gave 18 × 200 and 7 × 429; the log had 14 entries (start-up only, the server logs nothing per request) with no query text and no client IP. The app reported 272,447 fact-checks.

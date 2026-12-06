@@ -32,7 +32,7 @@ The initial test pass ignored the test posts' text timestamps, so LLR was inacti
 
 ## Demo
 
-A public-demo-ready web app (FastAPI backend + React/TypeScript frontend, one Docker container) that returns the top-10 matching fact-checks for a pasted claim as links with score, date and language; it shows no dataset text. See [`demo/README.md`](demo/README.md) for the local run, Docker and the planned Hugging Face Space deployment (issue #13).
+A public-demo-ready web app (FastAPI backend + React/TypeScript frontend, one Docker container) that returns the top-10 matching fact-checks for a pasted claim as links with score, date and language; it shows no dataset text. See [`demo/README.md`](demo/README.md) for the local run, Docker and the deployment on Azure Container Apps (the Hugging Face Space route needs PRO since 2026-12; issue #13).
 
 ## Team rules (short version)
 

@@ -669,3 +669,36 @@ All numbers reported in the project come from running the code in this repositor
 - **What was done:** `demo/frontend` only. The single-file UI was split into small components (`SearchForm`, `ResultCard`, `ScoreMeter`, `EmptyState`, inline SVG `icons`), new plain-CSS design (gradient hero, search card with character counter and example chips, result cards with rank badge, source domain, language pill, similarity bar with a qualitative label and a note that the score is not truthfulness, skeleton loading, empty/no-result/error states, light and dark mode, reduced-motion support, footer with GitHub link, optional feedback link and latency). All UI strings live in one dictionary (`src/i18n.tsx`, `en` and `sk`) with an accessible EN/SK switch in the header, the choice stored in `localStorage`, `<html lang>` updated, dates and numbers formatted per locale, language names and example queries per language (examples written by the assistant, not taken from the dataset). A help note in both languages says that queries can be in any language, including Slovak, and that results are fact-checks in their original language. No new dependencies, no external resources, only data returned by the API is shown.
 - **Verification:** `npx tsc --noEmit` and `npm run build` pass; built `dist/index.html` has no inline script and the only external URL in `dist` is the GitHub link; the dev server returns the page and `/api/search`; `tests/test_demo_backend.py` 23 passed. Visual check in a browser was not performed by the worker. Judge result in a follow-up line.
 - **Judge (2026-12-06):** a Claude judge subagent checked 82dcb4e..90594a0 against nine criteria (scope and no new npm dependencies, CSP compatibility of src and dist, only API fields rendered and generic example queries, every visible string and error in the en/sk dictionaries, accessibility incl. computed colour contrast in light and dark mode, runtime feedback link, type check / build / backend tests, Slovak copy, this record): PASS, score 5/5. Following its top note (label-in-name), the main session changed the EN/SK switch aria-labels to include the visible text ("EN – English", "SK – Slovak"), then re-ran the type check and build.
+
+## 2026-12-06 — S2-7, public demo (issue #13), deployment on Azure
+
+### 75. Azure Container Apps deployment script and the first deployment of the demo
+- **Date / human:** 2026-12-06, Roman Šafranko (`Mekr0t`). **Tool / model:** Claude Code, main session Claude Opus 5.5 (`claude-opus-5-5`). No subagents: the work was an interactive deployment against the human's Azure account, and it needed several sign-in steps by the human. No judge subagent was run; the deployed app was checked with the script's `check` action instead (see below).
+- **Prompt (translated from Slovak):** the human reported that `hf repos create ... --space-sdk docker` fails with `402 Payment Required` (Docker Spaces on free hardware now need HF PRO) and asked what it means and what the options are. The assistant proposed HF PRO for a month, the laptop with a Cloudflare tunnel, or Oracle Cloud. The human asked about their Azure for Students credit, then asked the assistant to prepare the deployment and run it for them ("áno, sprav to ... vieš to nasadiť za mňa").
+- **What was done:** new `demo/deploy_azure.ps1` with five actions:
+  - `deploy`: resource group, Basic container registry, local Docker build of the same staged context as the Space, push, user-assigned pull identity with `AcrPull`, Container Apps environment, and an app with 3 vCPU / 6 GiB, one replica, a startup probe of up to 11 min and a placeholder `hf-token` secret;
+  - `token`: hidden prompt for the HF read token, run by the human;
+  - `status`;
+  - `check`;
+  - `down`.
+
+  An Azure section and a note on the HF 402 were added to `demo/README.md`, and the root README demo line was updated.
+
+  Problems found while running the script, and the fixes:
+  - write operations needed an MFA sign-in; the human signed in again without the Windows broker;
+  - `az.cmd` breaks on parentheses in `--query`;
+  - ACR Tasks are refused on Azure for Students (`TasksOperationsNotAllowed`), so the image is built locally and the model is not baked in;
+  - `role assignment list --assignee` needs a Graph lookup, so the script filters by `principalId`;
+  - Express environments refuse a revision restart, so the script rolls out a new revision with a dummy env var;
+  - text-format logs crash `az` on Windows, so the script reads them with `--format json`.
+
+  Deployed to `germanywestcentral`, resource group `fccr-demo-rg`. The HF read token was entered by the human in their own terminal and never passed through the assistant.
+- **Verification:** `-Action check` against the live app:
+  - the page returned 200;
+  - a 2-character query returned 422;
+  - a search returned 10 results with CSP, `X-Content-Type-Options` and `Referrer-Policy`;
+  - 25 quick searches returned 18 × 200 and 7 × 429, so the rate limit sees the client behind the Azure proxy;
+  - 14 log entries (start-up only) contained no query text and no client IP;
+  - `/api/health` reported 272,447 fact-checks.
+
+  Not done: no visual check in a browser by the assistant, no outside testers yet, and the feedback link (`FEEDBACK_URL`) is not set yet. Costs were not measured; check them in Azure Cost Management.
